@@ -1,4 +1,5 @@
 import { Header } from '@/components/Header';
+import { BottomNav } from '@/components/BottomNav';
 import { HabitGrid } from '@/components/HabitGrid';
 import { WeekNavigation } from '@/components/WeekNavigation';
 import { StatsCard } from '@/components/StatsCard';
@@ -15,6 +16,7 @@ const Index = () => {
     removeHabit,
     toggleCompletion,
     isCompleted,
+    getHabitStatus,
     getWeekDays,
     getWeeklyStats,
     goToPreviousWeek,
@@ -26,22 +28,22 @@ const Index = () => {
   const stats = getWeeklyStats();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20">
       <Header />
       
       <main className="container mx-auto px-4 py-8 space-y-8">
         {/* Hero Section */}
-        <div className="text-center py-8 animate-fade-in">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">
+        <div className="text-center py-4 animate-fade-in">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-2">
             Track Your <span className="text-success">Habits</span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-muted-foreground max-w-2xl mx-auto">
             Build powerful habits, track your progress, and transform your life one day at a time.
           </p>
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in" style={{ animationDelay: '0.1s' }}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-in" style={{ animationDelay: '0.1s' }}>
           <StatsCard
             title="Total Habits"
             value={stats.totalHabits}
@@ -52,7 +54,7 @@ const Index = () => {
           <StatsCard
             title="Weekly Progress"
             value={`${stats.weeklyProgress}%`}
-            subtitle={`${stats.completedHabits} completed this week`}
+            subtitle={`${stats.completedHabits} completed`}
             icon={TrendingUp}
             variant="success"
           />
@@ -74,15 +76,15 @@ const Index = () => {
 
         {/* Weekly Progress Ring */}
         <div className="flex justify-center animate-fade-in" style={{ animationDelay: '0.2s' }}>
-          <div className="bg-card rounded-2xl border border-border p-8 flex flex-col items-center gap-4">
-            <h3 className="text-lg font-semibold text-muted-foreground">Weekly Completion</h3>
+          <div className="bg-card rounded-2xl border border-border p-6 flex flex-col items-center gap-3">
+            <h3 className="text-sm font-semibold text-muted-foreground">Weekly Completion</h3>
             <ProgressRing 
               percentage={stats.weeklyProgress} 
-              size={140} 
-              strokeWidth={10}
+              size={120} 
+              strokeWidth={8}
             />
-            <p className="text-sm text-muted-foreground">
-              {stats.completedHabits} of {stats.totalHabits * 7} habit completions
+            <p className="text-xs text-muted-foreground">
+              {stats.completedHabits} of {stats.totalHabits * 7} completions
             </p>
           </div>
         </div>
@@ -106,14 +108,17 @@ const Index = () => {
             isCompleted={isCompleted}
             onToggle={toggleCompletion}
             onRemoveHabit={removeHabit}
+            getHabitStatus={getHabitStatus}
           />
         </div>
 
-        {/* Footer */}
-        <footer className="text-center py-8 text-muted-foreground text-sm">
-          <p>Built with 💚 for habit builders everywhere</p>
-        </footer>
+        {/* Info Notice */}
+        <div className="bg-secondary/30 rounded-xl p-4 text-center text-sm text-muted-foreground">
+          <p>📅 You can only check/uncheck today's habits. Missed days are marked with ❌</p>
+        </div>
       </main>
+
+      <BottomNav />
     </div>
   );
 };

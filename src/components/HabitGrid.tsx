@@ -1,9 +1,12 @@
 import { Habit, DayProgress } from '@/types/habit';
 import { HabitCheckbox } from './HabitCheckbox';
 import { ProgressRing } from './ProgressRing';
-import { Trash2 } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isToday, parseISO } from 'date-fns';
+import { isToday, parseISO, isBefore, startOfDay } from 'date-fns';
+
+// App starts from January 1, 2026
+const APP_START_DATE = new Date('2026-01-01');
 
 interface HabitGridProps {
   habits: Habit[];
@@ -11,9 +14,18 @@ interface HabitGridProps {
   isCompleted: (habitId: string, date: string) => boolean;
   onToggle: (habitId: string, date: string) => void;
   onRemoveHabit: (id: string) => void;
+  getHabitStatus: (habitId: string, date: string) => 'completed' | 'missed' | 'pending' | 'disabled' | 'future';
 }
 
-export function HabitGrid({ habits, weekDays, isCompleted, onToggle, onRemoveHabit }: HabitGridProps) {
+export function HabitGrid({ habits, weekDays, isCompleted, onToggle, onRemoveHabit, getHabitStatus }: HabitGridProps) {
+  const isTodayDate = (dateStr: string) => isToday(parseISO(dateStr));
+  const isBeforeAppStart = (dateStr: string) => isBefore(parseISO(dateStr), APP_START_DATE);
+  const isFutureDate = (dateStr: string) => {
+    const date = parseISO(dateStr);
+    const today = startOfDay(new Date());
+    return isBefore(today, date);
+  };
+
   return (
     <div className="bg-card rounded-2xl border border-border overflow-hidden">
       {/* Header Row */}
@@ -26,13 +38,13 @@ export function HabitGrid({ habits, weekDays, isCompleted, onToggle, onRemoveHab
             key={day.date} 
             className={cn(
               "p-3 text-center border-l border-border",
-              isToday(parseISO(day.date)) && "bg-success/10"
+              isTodayDate(day.date) && "bg-success/10"
             )}
           >
             <div className="text-xs text-muted-foreground font-medium">{day.dayName}</div>
             <div className={cn(
               "text-lg font-bold",
-              isToday(parseISO(day.date)) && "text-success"
+              isTodayDate(day.date) && "text-success"
             )}>
               {day.dayNumber}
             </div>
@@ -60,20 +72,41 @@ export function HabitGrid({ habits, weekDays, isCompleted, onToggle, onRemoveHab
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
-          {weekDays.map((day) => (
-            <div 
-              key={day.date} 
-              className={cn(
-                "flex items-center justify-center border-l border-border p-2",
-                isToday(parseISO(day.date)) && "bg-success/5"
-              )}
-            >
-              <HabitCheckbox
-                checked={isCompleted(habit.id, day.date)}
-                onChange={() => onToggle(habit.id, day.date)}
-              />
-            </div>
-          ))}
+          {weekDays.map((day) => {
+            const status = getHabitStatus(habit.id, day.date);
+            const isEditable = isTodayDate(day.date);
+            
+            return (
+              <div 
+                key={day.date} 
+                className={cn(
+                  "flex items-center justify-center border-l border-border p-2",
+                  isTodayDate(day.date) && "bg-success/5",
+                  status === 'disabled' && "bg-muted/20"
+                )}
+              >
+                {status === 'disabled' ? (
+                  <div className="w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center">
+                    <span className="text-muted-foreground text-xs">-</span>
+                  </div>
+                ) : status === 'missed' ? (
+                  <div className="w-6 h-6 rounded-full bg-destructive/20 flex items-center justify-center">
+                    <X className="w-4 h-4 text-destructive" />
+                  </div>
+                ) : status === 'future' ? (
+                  <div className="w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center">
+                    <span className="text-muted-foreground text-xs">○</span>
+                  </div>
+                ) : (
+                  <HabitCheckbox
+                    checked={status === 'completed'}
+                    onChange={() => onToggle(habit.id, day.date)}
+                    disabled={!isEditable}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       ))}
 
@@ -87,7 +120,7 @@ export function HabitGrid({ habits, weekDays, isCompleted, onToggle, onRemoveHab
             key={day.date} 
             className={cn(
               "flex flex-col items-center justify-center border-l border-border p-3",
-              isToday(parseISO(day.date)) && "bg-success/10"
+              isTodayDate(day.date) && "bg-success/10"
             )}
           >
             <ProgressRing 
