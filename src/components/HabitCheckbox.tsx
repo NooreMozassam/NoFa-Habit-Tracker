@@ -13,13 +13,13 @@ export function HabitCheckbox({ checked, onChange, disabled }: HabitCheckboxProp
       onClick={onChange}
       disabled={disabled}
       className={cn(
-        "habit-checkbox flex items-center justify-center transition-all duration-200",
+        "habit-checkbox flex items-center justify-center",
         checked && "checked",
-        disabled && "opacity-50 cursor-not-allowed"
+        disabled && "opacity-40 cursor-not-allowed hover:scale-100 hover:border-muted-foreground/30"
       )}
     >
       {checked && (
-        <Check className="w-4 h-4 text-primary-foreground animate-scale-in" />
+        <Check className="w-4 h-4 text-primary-foreground" style={{ animation: 'popIn 0.3s ease-out' }} />
       )}
     </button>
   );

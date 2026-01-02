@@ -123,29 +123,35 @@
   }
 
   .habit-checkbox {
-    @apply w-6 h-6 rounded border-2 border-muted-foreground/30 cursor-pointer transition-all duration-200;
+    @apply w-7 h-7 rounded-lg border-2 border-muted-foreground/30 cursor-pointer transition-all duration-300;
   }
   
   .habit-checkbox:hover {
-    @apply border-primary/50;
+    @apply border-primary/50 scale-110;
   }
   
   .habit-checkbox.checked {
-    @apply bg-primary border-primary;
+    @apply bg-primary border-primary shadow-lg;
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.4);
   }
 
   .glow-success {
     box-shadow: 0 0 20px hsl(var(--success) / 0.3);
   }
 
-  .animate-fade-in {
-    animation: fadeIn 0.3s ease-out;
+  .gradient-success {
+    background: linear-gradient(135deg, hsl(var(--success)) 0%, hsl(142 60% 35%) 100%);
   }
 
-  @keyframes fadeIn {
+  /* Page transitions */
+  .page-enter {
+    animation: pageEnter 0.4s ease-out;
+  }
+
+  @keyframes pageEnter {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(20px);
     }
     to {
       opacity: 1;
@@ -153,22 +159,113 @@
     }
   }
 
-  .animate-scale-in {
-    animation: scaleIn 0.2s ease-out;
+  /* Card hover effects */
+  .card-hover {
+    @apply transition-all duration-300;
   }
 
-  @keyframes scaleIn {
+  .card-hover:hover {
+    @apply -translate-y-1;
+    box-shadow: 0 10px 40px -10px hsl(var(--primary) / 0.2);
+  }
+
+  /* Habit status icons */
+  .habit-completed {
+    @apply w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-lg;
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.4);
+    animation: popIn 0.3s ease-out;
+  }
+
+  .habit-missed {
+    @apply w-7 h-7 rounded-lg bg-destructive/20 flex items-center justify-center;
+    animation: shake 0.3s ease-out;
+  }
+
+  .habit-pending {
+    @apply w-7 h-7 rounded-lg bg-muted/30 flex items-center justify-center;
+  }
+
+  @keyframes popIn {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+
+  /* Staggered fade in for list items */
+  .stagger-fade-in > * {
+    animation: fadeInUp 0.4s ease-out backwards;
+  }
+
+  .stagger-fade-in > *:nth-child(1) { animation-delay: 0.05s; }
+  .stagger-fade-in > *:nth-child(2) { animation-delay: 0.1s; }
+  .stagger-fade-in > *:nth-child(3) { animation-delay: 0.15s; }
+  .stagger-fade-in > *:nth-child(4) { animation-delay: 0.2s; }
+  .stagger-fade-in > *:nth-child(5) { animation-delay: 0.25s; }
+  .stagger-fade-in > *:nth-child(6) { animation-delay: 0.3s; }
+  .stagger-fade-in > *:nth-child(7) { animation-delay: 0.35s; }
+  .stagger-fade-in > *:nth-child(8) { animation-delay: 0.4s; }
+
+  @keyframes fadeInUp {
     from {
       opacity: 0;
-      transform: scale(0.9);
+      transform: translateY(15px);
     }
     to {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0);
     }
   }
 
-  .gradient-success {
-    background: linear-gradient(135deg, hsl(var(--success)) 0%, hsl(142 60% 35%) 100%);
+  /* Pulse animation for today column */
+  .today-pulse {
+    animation: todayPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes todayPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 hsl(var(--primary) / 0.2);
+    }
+    50% {
+      box-shadow: 0 0 0 4px hsl(var(--primary) / 0);
+    }
+  }
+
+  /* Button hover glow */
+  .btn-glow {
+    @apply transition-all duration-300;
+  }
+
+  .btn-glow:hover {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  }
+
+  /* Input focus effects */
+  .input-glow:focus {
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
+  }
+
+  /* Floating label animation */
+  .float-label {
+    @apply transition-all duration-200;
+  }
+
+  /* Glass effect */
+  .glass {
+    @apply backdrop-blur-md;
+    background: hsl(var(--card) / 0.8);
   }
 }
