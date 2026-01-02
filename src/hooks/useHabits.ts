@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Habit, HabitCompletion, DayProgress, WeeklyStats } from '@/types/habit';
-import { format, startOfWeek, addDays, isToday, parseISO, differenceInDays } from 'date-fns';
+import { format, startOfWeek, addDays, isToday, parseISO, differenceInDays, isBefore, startOfDay } from 'date-fns';
 
 const HABITS_KEY = 'habits';
 const COMPLETIONS_KEY = 'habit_completions';
+
+// App starts from January 1, 2026
+const APP_START_DATE = new Date('2026-01-01');
 
 const defaultHabits: Habit[] = [
   { id: '1', name: '5:30 AM Wake Up', emoji: '⏰', createdAt: new Date() },
@@ -67,7 +70,31 @@ export function useHabits() {
     setCompletions(prev => prev.filter(c => c.habitId !== id));
   }, []);
 
+  // Check if a date is editable (only today)
+  const isDateEditable = useCallback((dateStr: string): boolean => {
+    const date = parseISO(dateStr);
+    return isToday(date);
+  }, []);
+
+  // Check if a date is in the past (before today) and after app start date
+  const isPastDate = useCallback((dateStr: string): boolean => {
+    const date = parseISO(dateStr);
+    const today = startOfDay(new Date());
+    return isBefore(date, today) && !isBefore(date, APP_START_DATE);
+  }, []);
+
+  // Check if a date is before app start date
+  const isBeforeAppStart = useCallback((dateStr: string): boolean => {
+    const date = parseISO(dateStr);
+    return isBefore(date, APP_START_DATE);
+  }, []);
+
   const toggleCompletion = useCallback((habitId: string, date: string) => {
+    // Only allow toggling for today
+    if (!isDateEditable(date)) {
+      return;
+    }
+
     setCompletions(prev => {
       const existing = prev.find(c => c.habitId === habitId && c.date === date);
       if (existing) {
@@ -79,10 +106,41 @@ export function useHabits() {
       }
       return [...prev, { habitId, date, completed: true }];
     });
-  }, []);
+  }, [isDateEditable]);
 
   const isCompleted = useCallback((habitId: string, date: string): boolean => {
     return completions.some(c => c.habitId === habitId && c.date === date && c.completed);
+  }, [completions]);
+
+  // Get the status of a habit for a specific date
+  const getHabitStatus = useCallback((habitId: string, dateStr: string): 'completed' | 'missed' | 'pending' | 'disabled' | 'future' => {
+    const date = parseISO(dateStr);
+    const today = startOfDay(new Date());
+    
+    // Before app start date - disabled
+    if (isBefore(date, APP_START_DATE)) {
+      return 'disabled';
+    }
+    
+    // Future date
+    if (isBefore(today, date)) {
+      return 'future';
+    }
+    
+    // Check if completed
+    const completed = completions.some(c => c.habitId === habitId && c.date === dateStr && c.completed);
+    
+    if (completed) {
+      return 'completed';
+    }
+    
+    // If it's today and not completed, it's pending
+    if (isToday(date)) {
+      return 'pending';
+    }
+    
+    // Past date and not completed = missed
+    return 'missed';
   }, [completions]);
 
   const getWeekDays = useCallback((): DayProgress[] => {
@@ -160,6 +218,10 @@ export function useHabits() {
     removeHabit,
     toggleCompletion,
     isCompleted,
+    isDateEditable,
+    isPastDate,
+    isBeforeAppStart,
+    getHabitStatus,
     getWeekDays,
     getWeeklyStats,
     goToPreviousWeek,
