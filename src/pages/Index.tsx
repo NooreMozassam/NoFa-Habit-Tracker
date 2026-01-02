@@ -6,7 +6,7 @@ import { StatsCard } from '@/components/StatsCard';
 import { AddHabitDialog } from '@/components/AddHabitDialog';
 import { ProgressRing } from '@/components/ProgressRing';
 import { useHabits } from '@/hooks/useHabits';
-import { Target, Flame, Trophy, TrendingUp } from 'lucide-react';
+import { Target, Flame, Trophy, TrendingUp, Sparkles } from 'lucide-react';
 
 const Index = () => {
   const {
@@ -28,22 +28,25 @@ const Index = () => {
   const stats = getWeeklyStats();
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-24">
       <Header />
       
-      <main className="container mx-auto px-4 py-8 space-y-8">
+      <main className="container mx-auto px-4 py-8 space-y-8 page-enter">
         {/* Hero Section */}
-        <div className="text-center py-4 animate-fade-in">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-2">
-            Track Your <span className="text-success">Habits</span>
+        <div className="text-center py-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/20 mb-4">
+            <Sparkles className="w-8 h-8 text-primary" />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">
+            Track Your <span className="text-primary">Habits</span>
           </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Build powerful habits, track your progress, and transform your life one day at a time.
           </p>
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-in" style={{ animationDelay: '0.1s' }}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger-fade-in">
           <StatsCard
             title="Total Habits"
             value={stats.totalHabits}
@@ -75,22 +78,22 @@ const Index = () => {
         </div>
 
         {/* Weekly Progress Ring */}
-        <div className="flex justify-center animate-fade-in" style={{ animationDelay: '0.2s' }}>
-          <div className="bg-card rounded-2xl border border-border p-6 flex flex-col items-center gap-3">
-            <h3 className="text-sm font-semibold text-muted-foreground">Weekly Completion</h3>
+        <div className="flex justify-center">
+          <div className="bg-card rounded-2xl border border-border p-8 flex flex-col items-center gap-4 card-hover shadow-xl">
+            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Weekly Completion</h3>
             <ProgressRing 
               percentage={stats.weeklyProgress} 
-              size={120} 
-              strokeWidth={8}
+              size={140} 
+              strokeWidth={10}
             />
-            <p className="text-xs text-muted-foreground">
-              {stats.completedHabits} of {stats.totalHabits * 7} completions
+            <p className="text-sm text-muted-foreground">
+              <span className="font-bold text-foreground">{stats.completedHabits}</span> of <span className="font-bold text-foreground">{stats.totalHabits * 7}</span> completions
             </p>
           </div>
         </div>
 
         {/* Week Navigation & Add Habit */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <WeekNavigation
             currentWeekStart={currentWeekStart}
             onPrevious={goToPreviousWeek}
@@ -101,7 +104,7 @@ const Index = () => {
         </div>
 
         {/* Habit Grid */}
-        <div className="animate-fade-in overflow-x-auto" style={{ animationDelay: '0.4s' }}>
+        <div className="overflow-x-auto">
           <HabitGrid
             habits={habits}
             weekDays={weekDays}
@@ -113,8 +116,13 @@ const Index = () => {
         </div>
 
         {/* Info Notice */}
-        <div className="bg-secondary/30 rounded-xl p-4 text-center text-sm text-muted-foreground">
-          <p>📅 You can only check/uncheck today's habits. Missed days are marked with ❌</p>
+        <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl p-5 text-center border border-primary/20">
+          <p className="text-foreground font-medium">
+            📅 You can only check/uncheck <span className="text-primary font-bold">today's</span> habits
+          </p>
+          <p className="text-muted-foreground text-sm mt-1">
+            Missed days are automatically marked with ❌
+          </p>
         </div>
       </main>
 
