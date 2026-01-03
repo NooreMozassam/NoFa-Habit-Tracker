@@ -268,4 +268,29 @@
     @apply backdrop-blur-md;
     background: hsl(var(--card) / 0.8);
   }
+
+  /* Scale in animation */
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out;
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Drag indicator */
+  .drag-indicator {
+    @apply transition-all duration-200;
+  }
+
+  .drag-indicator:hover {
+    @apply text-primary;
+  }
 }

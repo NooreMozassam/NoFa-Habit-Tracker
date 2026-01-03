@@ -9,11 +9,13 @@ import { useHabits } from '@/hooks/useHabits';
 import { Target, Flame, Trophy, TrendingUp, Sparkles } from 'lucide-react';
 
 const Index = () => {
-  const {
+const {
     habits,
     currentWeekStart,
     addHabit,
     removeHabit,
+    editHabit,
+    reorderHabits,
     toggleCompletion,
     isCompleted,
     getHabitStatus,
@@ -111,6 +113,8 @@ const Index = () => {
             isCompleted={isCompleted}
             onToggle={toggleCompletion}
             onRemoveHabit={removeHabit}
+            onEditHabit={editHabit}
+            onReorderHabits={reorderHabits}
             getHabitStatus={getHabitStatus}
           />
         </div>
