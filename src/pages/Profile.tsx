@@ -2,7 +2,8 @@ import { useState, useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useProfile } from '@/hooks/useProfile';
-import { Camera, Plus, Save, Trash2, User, Sparkles, Heart, Music, Star } from 'lucide-react';
+import HabitStats from '@/components/HabitStats';
+import { Camera, Plus, Save, Trash2, User, Sparkles, Heart, Music, Star, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -141,6 +142,15 @@ const Profile = () => {
               />
             </div>
           </div>
+        </div>
+
+        {/* Habit Statistics */}
+        <div className="bg-card rounded-2xl border border-border p-6 space-y-5 card-hover shadow-xl">
+          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-primary" />
+            Habit Statistics
+          </h2>
+          <HabitStats />
         </div>
 
         {/* Custom Sections */}
