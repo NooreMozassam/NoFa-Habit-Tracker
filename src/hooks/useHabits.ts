@@ -70,6 +70,16 @@ export function useHabits() {
     setCompletions(prev => prev.filter(c => c.habitId !== id));
   }, []);
 
+  const editHabit = useCallback((id: string, name: string, emoji: string) => {
+    setHabits(prev => prev.map(h => 
+      h.id === id ? { ...h, name, emoji } : h
+    ));
+  }, []);
+
+  const reorderHabits = useCallback((newHabits: Habit[]) => {
+    setHabits(newHabits);
+  }, []);
+
   // Check if a date is editable (only today)
   const isDateEditable = useCallback((dateStr: string): boolean => {
     const date = parseISO(dateStr);
@@ -216,6 +226,8 @@ export function useHabits() {
     currentWeekStart,
     addHabit,
     removeHabit,
+    editHabit,
+    reorderHabits,
     toggleCompletion,
     isCompleted,
     isDateEditable,
