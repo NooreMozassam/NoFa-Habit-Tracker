@@ -1,155 +1,171 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Habit, HabitCompletion, DayProgress, WeeklyStats } from '@/types/habit';
+import { Habit, DayProgress, WeeklyStats } from '@/types/habit';
 import { format, startOfWeek, addDays, isToday, parseISO, differenceInDays, isBefore, startOfDay } from 'date-fns';
-
-const HABITS_KEY = 'habits';
-const COMPLETIONS_KEY = 'habit_completions';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
 
 // App starts from January 1, 2026
 const APP_START_DATE = new Date('2026-01-01');
 
-const defaultHabits: Habit[] = [
-  { id: '1', name: '5:30 AM Wake Up', emoji: '⏰', createdAt: new Date() },
-  { id: '2', name: 'No Social Media', emoji: '📵', createdAt: new Date() },
-  { id: '3', name: 'Exercise', emoji: '💪', createdAt: new Date() },
-  { id: '4', name: 'Read 10 Pages', emoji: '📚', createdAt: new Date() },
-  { id: '5', name: 'Meditate', emoji: '🧘', createdAt: new Date() },
-  { id: '6', name: 'Drink 8 Glasses Water', emoji: '💧', createdAt: new Date() },
-  { id: '7', name: 'No Junk Food', emoji: '🥗', createdAt: new Date() },
-  { id: '8', name: 'Cold Shower', emoji: '🚿', createdAt: new Date() },
-];
+interface DbHabit {
+  id: string;
+  name: string;
+  emoji: string;
+  order_index: number;
+  created_at: string;
+}
+
+interface DbCompletion {
+  habit_id: string;
+  completed_date: string;
+}
 
 export function useHabits() {
+  const { user } = useAuth();
   const [habits, setHabits] = useState<Habit[]>([]);
-  const [completions, setCompletions] = useState<HabitCompletion[]>([]);
+  const [completions, setCompletions] = useState<{ habitId: string; date: string; completed: boolean }[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => 
     startOfWeek(new Date(), { weekStartsOn: 1 })
   );
 
-  // Load from localStorage
+  // Fetch habits and completions from database
   useEffect(() => {
-    const savedHabits = localStorage.getItem(HABITS_KEY);
-    const savedCompletions = localStorage.getItem(COMPLETIONS_KEY);
-    
-    if (savedHabits) {
-      setHabits(JSON.parse(savedHabits));
-    } else {
-      setHabits(defaultHabits);
-      localStorage.setItem(HABITS_KEY, JSON.stringify(defaultHabits));
+    if (!user) {
+      setHabits([]);
+      setCompletions([]);
+      setLoading(false);
+      return;
     }
-    
-    if (savedCompletions) {
-      setCompletions(JSON.parse(savedCompletions));
-    }
-  }, []);
 
-  // Save habits to localStorage
-  useEffect(() => {
-    if (habits.length > 0) {
-      localStorage.setItem(HABITS_KEY, JSON.stringify(habits));
-    }
-  }, [habits]);
+    const fetchData = async () => {
+      setLoading(true);
+      
+      const [habitsResult, completionsResult] = await Promise.all([
+        supabase.from('habits').select('*').eq('user_id', user.id).order('order_index'),
+        supabase.from('habit_completions').select('habit_id, completed_date').eq('user_id', user.id)
+      ]);
 
-  // Save completions to localStorage
-  useEffect(() => {
-    localStorage.setItem(COMPLETIONS_KEY, JSON.stringify(completions));
-  }, [completions]);
+      if (habitsResult.data) {
+        setHabits(habitsResult.data.map((h: DbHabit) => ({
+          id: h.id,
+          name: h.name,
+          emoji: h.emoji,
+          createdAt: new Date(h.created_at),
+        })));
+      }
 
-  const addHabit = useCallback((name: string, emoji: string) => {
-    const newHabit: Habit = {
-      id: Date.now().toString(),
-      name,
-      emoji,
-      createdAt: new Date(),
+      if (completionsResult.data) {
+        setCompletions(completionsResult.data.map((c: DbCompletion) => ({
+          habitId: c.habit_id,
+          date: c.completed_date,
+          completed: true,
+        })));
+      }
+
+      setLoading(false);
     };
-    setHabits(prev => [...prev, newHabit]);
-  }, []);
 
-  const removeHabit = useCallback((id: string) => {
+    fetchData();
+  }, [user]);
+
+  const addHabit = useCallback(async (name: string, emoji: string) => {
+    if (!user) return;
+    
+    const { data, error } = await supabase
+      .from('habits')
+      .insert({ user_id: user.id, name, emoji, order_index: habits.length })
+      .select()
+      .single();
+
+    if (data && !error) {
+      setHabits(prev => [...prev, {
+        id: data.id,
+        name: data.name,
+        emoji: data.emoji,
+        createdAt: new Date(data.created_at),
+      }]);
+    }
+  }, [user, habits.length]);
+
+  const removeHabit = useCallback(async (id: string) => {
+    if (!user) return;
+    
+    await supabase.from('habits').delete().eq('id', id);
     setHabits(prev => prev.filter(h => h.id !== id));
     setCompletions(prev => prev.filter(c => c.habitId !== id));
-  }, []);
+  }, [user]);
 
-  const editHabit = useCallback((id: string, name: string, emoji: string) => {
+  const editHabit = useCallback(async (id: string, name: string, emoji: string) => {
+    if (!user) return;
+    
+    await supabase.from('habits').update({ name, emoji }).eq('id', id);
     setHabits(prev => prev.map(h => 
       h.id === id ? { ...h, name, emoji } : h
     ));
-  }, []);
+  }, [user]);
 
-  const reorderHabits = useCallback((newHabits: Habit[]) => {
+  const reorderHabits = useCallback(async (newHabits: Habit[]) => {
+    if (!user) return;
+    
     setHabits(newHabits);
-  }, []);
+    
+    // Update order in database
+    await Promise.all(
+      newHabits.map((h, index) => 
+        supabase.from('habits').update({ order_index: index }).eq('id', h.id)
+      )
+    );
+  }, [user]);
 
-  // Check if a date is editable (only today)
   const isDateEditable = useCallback((dateStr: string): boolean => {
     const date = parseISO(dateStr);
     return isToday(date);
   }, []);
 
-  // Check if a date is in the past (before today) and after app start date
   const isPastDate = useCallback((dateStr: string): boolean => {
     const date = parseISO(dateStr);
     const today = startOfDay(new Date());
     return isBefore(date, today) && !isBefore(date, APP_START_DATE);
   }, []);
 
-  // Check if a date is before app start date
   const isBeforeAppStart = useCallback((dateStr: string): boolean => {
     const date = parseISO(dateStr);
     return isBefore(date, APP_START_DATE);
   }, []);
 
-  const toggleCompletion = useCallback((habitId: string, date: string) => {
-    // Only allow toggling for today
-    if (!isDateEditable(date)) {
-      return;
-    }
+  const toggleCompletion = useCallback(async (habitId: string, date: string) => {
+    if (!user || !isDateEditable(date)) return;
 
-    setCompletions(prev => {
-      const existing = prev.find(c => c.habitId === habitId && c.date === date);
-      if (existing) {
-        return prev.map(c => 
-          c.habitId === habitId && c.date === date 
-            ? { ...c, completed: !c.completed }
-            : c
-        );
-      }
-      return [...prev, { habitId, date, completed: true }];
-    });
-  }, [isDateEditable]);
+    const existing = completions.find(c => c.habitId === habitId && c.date === date);
+    
+    if (existing) {
+      await supabase.from('habit_completions').delete().eq('habit_id', habitId).eq('completed_date', date);
+      setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));
+    } else {
+      await supabase.from('habit_completions').insert({ 
+        habit_id: habitId, 
+        user_id: user.id, 
+        completed_date: date 
+      });
+      setCompletions(prev => [...prev, { habitId, date, completed: true }]);
+    }
+  }, [user, completions, isDateEditable]);
 
   const isCompleted = useCallback((habitId: string, date: string): boolean => {
     return completions.some(c => c.habitId === habitId && c.date === date && c.completed);
   }, [completions]);
 
-  // Get the status of a habit for a specific date
   const getHabitStatus = useCallback((habitId: string, dateStr: string): 'completed' | 'missed' | 'pending' | 'disabled' | 'future' => {
     const date = parseISO(dateStr);
     const today = startOfDay(new Date());
     
-    // Before app start date - disabled
-    if (isBefore(date, APP_START_DATE)) {
-      return 'disabled';
-    }
+    if (isBefore(date, APP_START_DATE)) return 'disabled';
+    if (isBefore(today, date)) return 'future';
     
-    // Future date
-    if (isBefore(today, date)) {
-      return 'future';
-    }
-    
-    // Check if completed
     const completed = completions.some(c => c.habitId === habitId && c.date === dateStr && c.completed);
-    
-    if (completed) {
-      return 'completed';
-    }
-    
-    // If it's today and not completed, it's pending
-    if (isToday(date)) {
-      return 'pending';
-    }
-    
-    // Past date and not completed = missed
+    if (completed) return 'completed';
+    if (isToday(date)) return 'pending';
     return 'missed';
   }, [completions]);
 
@@ -175,12 +191,10 @@ export function useHabits() {
     const totalPossible = habits.length * 7;
     const totalCompleted = weekDays.reduce((sum, day) => sum + day.completedCount, 0);
     
-    // Calculate streaks
     let currentStreak = 0;
     let bestStreak = 0;
     let tempStreak = 0;
     
-    const today = format(new Date(), 'yyyy-MM-dd');
     const sortedDates = [...new Set(completions.filter(c => c.completed).map(c => c.date))].sort();
     
     for (let i = sortedDates.length - 1; i >= 0; i--) {
@@ -223,6 +237,7 @@ export function useHabits() {
   return {
     habits,
     completions,
+    loading,
     currentWeekStart,
     addHabit,
     removeHabit,
