@@ -1,11 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, FileText, User } from 'lucide-react';
+import { Home, BookOpen, FileText, Target, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { path: '/', icon: Home, label: 'Home' },
   { path: '/journal', icon: BookOpen, label: 'Journal' },
   { path: '/notes', icon: FileText, label: 'Notes' },
+  { path: '/goals', icon: Target, label: 'Goals' },
   { path: '/profile', icon: User, label: 'Profile' },
 ];
 
