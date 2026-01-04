@@ -2,8 +2,9 @@ import { useState, useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useProfile } from '@/hooks/useProfile';
+import { useAuth } from '@/hooks/useAuth';
 import HabitStats from '@/components/HabitStats';
-import { Camera, Plus, Save, Trash2, User, Sparkles, Heart, Music, Star, BarChart3 } from 'lucide-react';
+import { Camera, Plus, Save, Trash2, User, Sparkles, Heart, Music, Star, BarChart3, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +19,7 @@ const Profile = () => {
     updateCustomSection,
     deleteCustomSection,
   } = useProfile();
+  const { signOut } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [newSectionLabel, setNewSectionLabel] = useState('');
@@ -261,6 +263,18 @@ const Profile = () => {
         >
           <Save className="w-5 h-5 mr-2" />
           Save Profile
+        </Button>
+
+        <Button 
+          onClick={() => {
+            signOut();
+            toast.success('Logged out successfully');
+          }} 
+          variant="outline"
+          className="w-full text-lg py-6 border-destructive/30 text-destructive hover:bg-destructive/10 transition-all duration-300"
+        >
+          <LogOut className="w-5 h-5 mr-2" />
+          Logout
         </Button>
       </main>
 
