@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { z } from 'zod';
+import AquaBackground from '@/components/AquaBackground';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -135,45 +136,48 @@ const Auth = () => {
 
   if (isForgotPassword) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="w-full max-w-md animate-fade-in">
+      <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <AquaBackground />
+        
+        <div className="w-full max-w-md animate-fade-in relative z-10">
           <div className="text-center mb-8">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
-              <Mail className="w-10 h-10 text-primary" />
+            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-cyan-400/30 to-cyan-600/20 flex items-center justify-center backdrop-blur-sm border border-cyan-400/30">
+              <Mail className="w-10 h-10 text-cyan-300" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground">Forgot Password</h1>
-            <p className="text-muted-foreground mt-2">Enter your email to receive a reset link</p>
+            <h1 className="text-3xl font-bold text-white aqua-text-glow">Forgot Password</h1>
+            <p className="text-cyan-200/70 mt-2">Enter your email to receive a reset link</p>
           </div>
 
-          <div className="glass rounded-2xl p-6 border border-primary/20">
-            <form onSubmit={handleForgotPassword} className="space-y-4">
+          <div className="aqua-glass rounded-2xl p-8 shadow-2xl">
+            <form onSubmit={handleForgotPassword} className="space-y-5">
               <div className="space-y-2">
+                <label className="text-sm font-medium text-cyan-200/80 ml-1">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-400/60" />
                   <Input
                     type="email"
-                    placeholder="Email address"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setErrors(prev => ({ ...prev, email: undefined }));
                     }}
-                    className="pl-10 bg-secondary/50 border-primary/20 input-glow"
+                    className="pl-12 h-12 bg-white/5 border-cyan-500/30 text-white placeholder:text-cyan-300/40 aqua-glow rounded-xl"
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-xs text-destructive">{errors.email}</p>
+                  <p className="text-xs text-red-400 ml-1">{errors.email}</p>
                 )}
               </div>
 
               <Button
                 type="submit"
-                className="w-full btn-glow"
+                className="w-full h-12 aqua-btn text-white font-semibold rounded-xl border-0"
                 disabled={isLoading}
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                     Sending...
                   </>
                 ) : (
@@ -183,12 +187,12 @@ const Auth = () => {
             </form>
           </div>
 
-          <p className="text-center text-muted-foreground text-sm mt-6">
+          <p className="text-center text-cyan-200/60 text-sm mt-6">
             <button
               onClick={() => setIsForgotPassword(false)}
-              className="text-primary hover:underline font-medium"
+              className="aqua-link font-medium"
             >
-              Back to Login
+              ← Back to Login
             </button>
           </p>
         </div>
@@ -197,81 +201,92 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md animate-fade-in">
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      <AquaBackground />
+      
+      <div className="w-full max-w-md animate-fade-in relative z-10">
         {/* Logo/Header */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
-            <span className="text-4xl">🎯</span>
+          <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-cyan-400/30 to-cyan-600/20 flex items-center justify-center backdrop-blur-sm border border-cyan-400/30 shadow-lg shadow-cyan-500/20">
+            <span className="text-5xl">🐠</span>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">NoFa Tracker</h1>
-          <p className="text-muted-foreground mt-2">Track your habits, achieve your goals</p>
+          <h1 className="text-4xl font-bold text-white aqua-text-glow">NoFa Tracker</h1>
+          <p className="text-cyan-200/70 mt-2 text-lg">Dive into your habits</p>
         </div>
 
         {/* Auth Form */}
-        <div className="glass rounded-2xl p-6 border border-primary/20">
-          <div className="flex gap-2 mb-6">
-            <Button
-              variant={isLogin ? 'default' : 'outline'}
-              className="flex-1"
+        <div className="aqua-glass rounded-2xl p-8 shadow-2xl">
+          {/* Tab Buttons */}
+          <div className="flex gap-3 mb-8">
+            <button
               onClick={() => setIsLogin(true)}
+              className={`flex-1 py-3 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                isLogin 
+                  ? 'aqua-tab active text-white' 
+                  : 'aqua-tab text-cyan-300/70 border border-cyan-500/30'
+              }`}
             >
-              <LogIn className="w-4 h-4 mr-2" />
+              <LogIn className="w-5 h-5" />
               Login
-            </Button>
-            <Button
-              variant={!isLogin ? 'default' : 'outline'}
-              className="flex-1"
+            </button>
+            <button
               onClick={() => setIsLogin(false)}
+              className={`flex-1 py-3 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                !isLogin 
+                  ? 'aqua-tab active text-white' 
+                  : 'aqua-tab text-cyan-300/70 border border-cyan-500/30'
+              }`}
             >
-              <UserPlus className="w-4 h-4 mr-2" />
+              <UserPlus className="w-5 h-5" />
               Sign Up
-            </Button>
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
+              <label className="text-sm font-medium text-cyan-200/80 ml-1">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-400/60" />
                 <Input
                   type="email"
-                  placeholder="Email address"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     setErrors(prev => ({ ...prev, email: undefined }));
                   }}
-                  className="pl-10 bg-secondary/50 border-primary/20 input-glow"
+                  className="pl-12 h-12 bg-white/5 border-cyan-500/30 text-white placeholder:text-cyan-300/40 aqua-glow rounded-xl"
                 />
               </div>
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email}</p>
+                <p className="text-xs text-red-400 ml-1">{errors.email}</p>
               )}
             </div>
 
             <div className="space-y-2">
+              <label className="text-sm font-medium text-cyan-200/80 ml-1">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-400/60" />
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
                     setErrors(prev => ({ ...prev, password: undefined }));
                   }}
-                  className="pl-10 pr-10 bg-secondary/50 border-primary/20 input-glow"
+                  className="pl-12 pr-12 h-12 bg-white/5 border-cyan-500/30 text-white placeholder:text-cyan-300/40 aqua-glow rounded-xl"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-cyan-400/60 hover:text-cyan-300 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-destructive">{errors.password}</p>
+                <p className="text-xs text-red-400 ml-1">{errors.password}</p>
               )}
             </div>
 
@@ -280,7 +295,7 @@ const Auth = () => {
                 <button
                   type="button"
                   onClick={() => setIsForgotPassword(true)}
-                  className="text-sm text-primary hover:underline"
+                  className="text-sm aqua-link"
                 >
                   Forgot password?
                 </button>
@@ -289,24 +304,24 @@ const Auth = () => {
 
             <Button
               type="submit"
-              className="w-full btn-glow"
+              className="w-full h-12 aqua-btn text-white font-semibold rounded-xl border-0 mt-6"
               disabled={isLoading}
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                   {isLogin ? 'Logging in...' : 'Creating account...'}
                 </>
               ) : (
                 <>
                   {isLogin ? (
                     <>
-                      <LogIn className="w-4 h-4 mr-2" />
+                      <LogIn className="w-5 h-5 mr-2" />
                       Login
                     </>
                   ) : (
                     <>
-                      <UserPlus className="w-4 h-4 mr-2" />
+                      <UserPlus className="w-5 h-5 mr-2" />
                       Create Account
                     </>
                   )}
@@ -316,11 +331,11 @@ const Auth = () => {
           </form>
         </div>
 
-        <p className="text-center text-muted-foreground text-sm mt-6">
+        <p className="text-center text-cyan-200/60 text-sm mt-6">
           {isLogin ? "Don't have an account? " : "Already have an account? "}
           <button
             onClick={() => setIsLogin(!isLogin)}
-            className="text-primary hover:underline font-medium"
+            className="aqua-link font-medium"
           >
             {isLogin ? 'Sign up' : 'Login'}
           </button>
