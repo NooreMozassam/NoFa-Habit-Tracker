@@ -4,6 +4,8 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+@import url("https://fonts.googleapis.com/css2?family=Inter&display=swap");
+
 @layer base {
   :root {
     --background: 220 20% 10%;
@@ -16,10 +18,10 @@
     --popover-foreground: 210 20% 95%;
 
     --primary: 142 71% 45%;
-    --primary-foreground: 220 20% 10%;
+    --primary-foreground: 172 66.0079% 50.3922%;
 
     --secondary: 220 15% 18%;
-    --secondary-foreground: 210 20% 85%;
+    --secondary-foreground: 188 85.7143% 53.3333%;
 
     --muted: 220 15% 20%;
     --muted-foreground: 215 15% 55%;
@@ -38,7 +40,7 @@
 
     --success: 142 71% 45%;
     --success-foreground: 220 20% 10%;
-    
+
     --warning: 45 93% 47%;
     --warning-foreground: 220 20% 10%;
 
@@ -87,7 +89,7 @@
 
     --success: 142 71% 45%;
     --success-foreground: 220 20% 10%;
-    
+
     --warning: 45 93% 47%;
     --warning-foreground: 220 20% 10%;
 
@@ -117,7 +119,7 @@
   .progress-ring {
     transform: rotate(-90deg);
   }
-  
+
   .progress-ring-circle {
     transition: stroke-dashoffset 0.5s ease-out;
   }
@@ -125,11 +127,11 @@
   .habit-checkbox {
     @apply w-7 h-7 rounded-lg border-2 border-muted-foreground/30 cursor-pointer transition-all duration-300;
   }
-  
+
   .habit-checkbox:hover {
     @apply border-primary/50 scale-110;
   }
-  
+
   .habit-checkbox.checked {
     @apply bg-primary border-primary shadow-lg;
     box-shadow: 0 0 12px hsl(var(--primary) / 0.4);
