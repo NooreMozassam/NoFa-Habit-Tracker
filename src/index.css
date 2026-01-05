@@ -293,4 +293,69 @@
   .drag-indicator:hover {
     @apply text-primary;
   }
+
+  /* Aqua theme styles */
+  .aqua-glow {
+    @apply transition-all duration-300;
+    border-color: hsl(185 70% 50% / 0.3);
+  }
+
+  .aqua-glow:hover,
+  .aqua-glow:focus-within {
+    border-color: hsl(185 70% 50% / 0.8);
+    box-shadow: 0 0 20px hsl(185 70% 50% / 0.4), 0 0 40px hsl(185 70% 50% / 0.2);
+  }
+
+  .aqua-glow:focus {
+    border-color: hsl(185 70% 50% / 0.8);
+    box-shadow: 0 0 20px hsl(185 70% 50% / 0.4), 0 0 40px hsl(185 70% 50% / 0.2);
+  }
+
+  .aqua-btn {
+    @apply transition-all duration-300;
+    background: linear-gradient(135deg, hsl(185 70% 45%) 0%, hsl(195 80% 40%) 100%);
+  }
+
+  .aqua-btn:hover {
+    box-shadow: 0 0 25px hsl(185 70% 50% / 0.6), 0 0 50px hsl(185 70% 50% / 0.3);
+    transform: translateY(-2px);
+  }
+
+  .aqua-btn:active {
+    transform: translateY(0);
+  }
+
+  .aqua-glass {
+    @apply backdrop-blur-xl;
+    background: linear-gradient(135deg, rgba(10, 79, 92, 0.8) 0%, rgba(6, 61, 71, 0.9) 100%);
+    border: 1px solid hsl(185 70% 50% / 0.2);
+  }
+
+  .aqua-text-glow {
+    text-shadow: 0 0 10px hsl(185 70% 50% / 0.5), 0 0 20px hsl(185 70% 50% / 0.3);
+  }
+
+  .aqua-tab {
+    @apply transition-all duration-300;
+  }
+
+  .aqua-tab:hover {
+    background: hsl(185 70% 50% / 0.2);
+    box-shadow: 0 0 15px hsl(185 70% 50% / 0.3);
+  }
+
+  .aqua-tab.active {
+    background: linear-gradient(135deg, hsl(185 70% 45%) 0%, hsl(195 80% 40%) 100%);
+    box-shadow: 0 0 20px hsl(185 70% 50% / 0.5);
+  }
+
+  .aqua-link {
+    @apply transition-all duration-200;
+    color: hsl(185 70% 60%);
+  }
+
+  .aqua-link:hover {
+    color: hsl(185 70% 75%);
+    text-shadow: 0 0 8px hsl(185 70% 50% / 0.5);
+  }
 }
