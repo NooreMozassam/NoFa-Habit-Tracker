@@ -33,22 +33,22 @@ const {
     <div className="min-h-screen bg-background pb-24">
       <Header />
       
-      <main className="container mx-auto px-4 py-8 space-y-8 page-enter">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 space-y-4 sm:space-y-6 md:space-y-8 page-enter">
         {/* Hero Section */}
-        <div className="text-center py-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/20 mb-4">
-            <Sparkles className="w-8 h-8 text-primary" />
+        <div className="text-center py-4 sm:py-6">
+          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl sm:rounded-2xl bg-primary/20 mb-3 sm:mb-4">
+            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-primary" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground mb-2 sm:mb-3">
             Track Your <span className="text-primary">Habits</span>
           </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-2xl mx-auto px-2">
             Build powerful habits, track your progress, and transform your life one day at a time.
           </p>
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger-fade-in">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 stagger-fade-in">
           <StatsCard
             title="Total Habits"
             value={stats.totalHabits}
@@ -81,21 +81,34 @@ const {
 
         {/* Weekly Progress Ring */}
         <div className="flex justify-center">
-          <div className="bg-card rounded-2xl border border-border p-8 flex flex-col items-center gap-4 card-hover shadow-xl">
-            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Weekly Completion</h3>
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-6 md:p-8 flex flex-col items-center gap-3 sm:gap-4 card-hover shadow-xl">
+            <h3 className="text-xs sm:text-sm font-bold text-muted-foreground uppercase tracking-wider">Weekly Completion</h3>
+            <ProgressRing 
+              percentage={stats.weeklyProgress} 
+              size={100} 
+              strokeWidth={8}
+              className="sm:hidden"
+            />
+            <ProgressRing 
+              percentage={stats.weeklyProgress} 
+              size={120} 
+              strokeWidth={9}
+              className="hidden sm:block md:hidden"
+            />
             <ProgressRing 
               percentage={stats.weeklyProgress} 
               size={140} 
               strokeWidth={10}
+              className="hidden md:block"
             />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               <span className="font-bold text-foreground">{stats.completedHabits}</span> of <span className="font-bold text-foreground">{stats.totalHabits * 7}</span> completions
             </p>
           </div>
         </div>
 
         {/* Week Navigation & Add Habit */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <WeekNavigation
             currentWeekStart={currentWeekStart}
             onPrevious={goToPreviousWeek}
@@ -106,25 +119,27 @@ const {
         </div>
 
         {/* Habit Grid */}
-        <div className="overflow-x-auto">
-          <HabitGrid
-            habits={habits}
-            weekDays={weekDays}
-            isCompleted={isCompleted}
-            onToggle={toggleCompletion}
-            onRemoveHabit={removeHabit}
-            onEditHabit={editHabit}
-            onReorderHabits={reorderHabits}
-            getHabitStatus={getHabitStatus}
-          />
+        <div className="overflow-x-auto -mx-3 sm:mx-0">
+          <div className="px-3 sm:px-0">
+            <HabitGrid
+              habits={habits}
+              weekDays={weekDays}
+              isCompleted={isCompleted}
+              onToggle={toggleCompletion}
+              onRemoveHabit={removeHabit}
+              onEditHabit={editHabit}
+              onReorderHabits={reorderHabits}
+              getHabitStatus={getHabitStatus}
+            />
+          </div>
         </div>
 
         {/* Info Notice */}
-        <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl p-5 text-center border border-primary/20">
-          <p className="text-foreground font-medium">
+        <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5 text-center border border-primary/20">
+          <p className="text-foreground font-medium text-sm sm:text-base">
             📅 You can only check/uncheck <span className="text-primary font-bold">today's</span> habits
           </p>
-          <p className="text-muted-foreground text-sm mt-1">
+          <p className="text-muted-foreground text-xs sm:text-sm mt-1">
             Missed days are automatically marked with ❌
           </p>
         </div>

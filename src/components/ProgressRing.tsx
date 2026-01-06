@@ -51,7 +51,10 @@ export function ProgressRing({
         />
       </svg>
       {showPercentage && (
-        <span className="absolute text-sm font-bold text-foreground">
+        <span className={cn(
+          "absolute font-bold text-foreground",
+          size <= 40 ? "text-[10px]" : size <= 60 ? "text-xs" : "text-sm"
+        )}>
           {percentage}%
         </span>
       )}
