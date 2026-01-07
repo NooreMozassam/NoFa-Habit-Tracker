@@ -139,16 +139,19 @@ export function useHabits() {
 
     const existing = completions.find(c => c.habitId === habitId && c.date === date);
     
+    // Optimistic update - update UI immediately
     if (existing) {
-      await supabase.from('habit_completions').delete().eq('habit_id', habitId).eq('completed_date', date);
       setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));
+      // Sync with database in background
+      supabase.from('habit_completions').delete().eq('habit_id', habitId).eq('completed_date', date);
     } else {
-      await supabase.from('habit_completions').insert({ 
+      setCompletions(prev => [...prev, { habitId, date, completed: true }]);
+      // Sync with database in background
+      supabase.from('habit_completions').insert({ 
         habit_id: habitId, 
         user_id: user.id, 
         completed_date: date 
       });
-      setCompletions(prev => [...prev, { habitId, date, completed: true }]);
     }
   }, [user, completions, isDateEditable]);
 
