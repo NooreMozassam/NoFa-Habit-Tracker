@@ -52,6 +52,11 @@ export function useAuth() {
     return { error };
   };
 
+  const signInAsGuest = async () => {
+    const { error } = await supabase.auth.signInAnonymously();
+    return { error };
+  };
+
   const resetPassword = async (email: string) => {
     const redirectUrl = `${window.location.origin}/reset-password`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -74,6 +79,7 @@ export function useAuth() {
     signUp,
     signIn,
     signOut,
+    signInAsGuest,
     resetPassword,
     updatePassword,
   };

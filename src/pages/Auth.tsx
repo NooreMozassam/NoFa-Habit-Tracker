@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, LogIn, UserPlus, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, Loader2, Eye, EyeOff, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -22,7 +22,7 @@ const Auth = () => {
   
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, signIn, signUp, resetPassword } = useAuth();
+  const { user, signIn, signUp, signInAsGuest, resetPassword } = useAuth();
 
   useEffect(() => {
     if (user) {
@@ -327,6 +327,45 @@ const Auth = () => {
                   )}
                 </>
               )}
+            </Button>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-cyan-500/30"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-3 bg-transparent text-cyan-300/60">or</span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                setIsLoading(true);
+                try {
+                  const { error } = await signInAsGuest();
+                  if (error) {
+                    toast({
+                      title: 'Guest Login Failed',
+                      description: error.message,
+                      variant: 'destructive',
+                    });
+                  } else {
+                    toast({
+                      title: 'Welcome, Guest!',
+                      description: 'You can explore the app. Sign up anytime to save your data.',
+                    });
+                  }
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              className="w-full h-12 bg-white/5 border-cyan-500/30 text-cyan-200 hover:bg-white/10 hover:text-white rounded-xl"
+              disabled={isLoading}
+            >
+              <User className="w-5 h-5 mr-2" />
+              Continue as Guest
             </Button>
           </form>
         </div>
