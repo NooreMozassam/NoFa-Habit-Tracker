@@ -142,16 +142,34 @@ export function useHabits() {
     // Optimistic update - update UI immediately
     if (existing) {
       setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));
-      // Sync with database in background
-      supabase.from('habit_completions').delete().eq('habit_id', habitId).eq('completed_date', date);
+      // Sync with database - await to ensure it completes
+      const { error } = await supabase
+        .from('habit_completions')
+        .delete()
+        .eq('habit_id', habitId)
+        .eq('completed_date', date);
+      
+      // Revert on error
+      if (error) {
+        console.error('Failed to delete completion:', error);
+        setCompletions(prev => [...prev, { habitId, date, completed: true }]);
+      }
     } else {
       setCompletions(prev => [...prev, { habitId, date, completed: true }]);
-      // Sync with database in background
-      supabase.from('habit_completions').insert({ 
-        habit_id: habitId, 
-        user_id: user.id, 
-        completed_date: date 
-      });
+      // Sync with database - await to ensure it completes
+      const { error } = await supabase
+        .from('habit_completions')
+        .insert({ 
+          habit_id: habitId, 
+          user_id: user.id, 
+          completed_date: date 
+        });
+      
+      // Revert on error
+      if (error) {
+        console.error('Failed to insert completion:', error);
+        setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));
+      }
     }
   }, [user, completions, isDateEditable]);
 
