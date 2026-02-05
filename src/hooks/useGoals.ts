@@ -11,6 +11,7 @@ interface DbGoal {
   status: string;
   completed_at: string | null;
   created_at: string;
+  updated_at: string | null;
 }
 
 export const useGoals = () => {
@@ -112,9 +113,28 @@ export const useGoals = () => {
     setGoals(prev => prev.filter(goal => goal.id !== id));
   }, [user]);
 
+  const updateGoal = useCallback(async (id: string, title: string, description?: string) => {
+    if (!user) return;
+
+    const { error } = await supabase
+      .from('goals')
+      .update({ 
+        title, 
+        description: description || null,
+        updated_at: new Date().toISOString() 
+      })
+      .eq('id', id);
+
+    if (!error) {
+      setGoals(prev => prev.map(goal =>
+        goal.id === id ? { ...goal, title, description } : goal
+      ));
+    }
+  }, [user]);
+
   const pendingGoals = goals.filter(g => g.status === 'pending');
   const achievedGoals = goals.filter(g => g.status === 'achieved');
   const failedGoals = goals.filter(g => g.status === 'failed');
 
-  return { goals, loading, pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal };
+  return { goals, loading, pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal };
 };
