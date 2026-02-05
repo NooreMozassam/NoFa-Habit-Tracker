@@ -2,15 +2,24 @@ import { useState, useEffect, useCallback } from 'react';
 import { JournalEntry } from '@/types/journal';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { Json } from '@/integrations/supabase/types';
 
-interface DbJournalEntry {
-  id: string;
-  date: string;
-  content: string | null;
-  mood: string | null;
-  created_at: string;
-  updated_at: string;
+interface Attachment {
+  url: string;
+  name: string;
+  type: string;
 }
+
+const parseAttachments = (json: Json | null): Attachment[] => {
+  if (!json || !Array.isArray(json)) return [];
+  return json.filter((item): item is { url: string; name: string; type: string } => 
+    typeof item === 'object' && 
+    item !== null && 
+    'url' in item && 
+    'name' in item && 
+    'type' in item
+  );
+};
 
 export function useJournal() {
   const { user } = useAuth();
@@ -33,11 +42,12 @@ export function useJournal() {
         .order('date', { ascending: false });
 
       if (data) {
-        setEntries(data.map((e: DbJournalEntry) => ({
+        setEntries(data.map((e) => ({
           id: e.id,
           date: e.date,
           content: e.content || '',
           mood: e.mood || undefined,
+          attachments: parseAttachments(e.attachments),
           createdAt: e.created_at,
           updatedAt: e.updated_at,
         })));
@@ -52,28 +62,35 @@ export function useJournal() {
     return entries.find(e => e.date === date);
   }, [entries]);
 
-  const saveEntry = useCallback(async (date: string, content: string) => {
+  const saveEntry = useCallback(async (date: string, content: string, attachments?: Attachment[]) => {
     if (!user) return;
 
     const existing = entries.find(e => e.date === date);
     
     if (existing) {
+      const updateData: { content: string; updated_at: string; attachments?: Json } = { 
+        content, 
+        updated_at: new Date().toISOString() 
+      };
+      if (attachments !== undefined) {
+        updateData.attachments = attachments as unknown as Json;
+      }
       const { error } = await supabase
         .from('journal_entries')
-        .update({ content, updated_at: new Date().toISOString() })
+        .update(updateData)
         .eq('id', existing.id);
 
       if (!error) {
         setEntries(prev => prev.map(e => 
           e.date === date 
-            ? { ...e, content, updatedAt: new Date().toISOString() }
+            ? { ...e, content, attachments: attachments !== undefined ? attachments : e.attachments, updatedAt: new Date().toISOString() }
             : e
         ));
       }
     } else {
       const { data, error } = await supabase
         .from('journal_entries')
-        .insert({ user_id: user.id, date, content })
+        .insert({ user_id: user.id, date, content, attachments: (attachments || []) as unknown as Json })
         .select()
         .single();
 
@@ -82,6 +99,7 @@ export function useJournal() {
           id: data.id,
           date: data.date,
           content: data.content || '',
+          attachments: parseAttachments(data.attachments),
           createdAt: data.created_at,
           updatedAt: data.updated_at,
         }, ...prev]);

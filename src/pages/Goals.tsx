@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Target, Plus, Calendar, Trash2, Trophy, XCircle, Clock } from 'lucide-react';
+import { Target, Plus, Calendar, Trash2, Trophy, XCircle, Clock, Edit3, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,11 +9,14 @@ import { BottomNav } from '@/components/BottomNav';
 import { format, formatDistanceToNow } from 'date-fns';
 
 const Goals = () => {
-  const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal } = useGoals();
+  const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal } = useGoals();
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [deadline, setDeadline] = useState('');
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
 
   const handleAddGoal = () => {
     if (title.trim() && deadline) {
@@ -30,6 +33,27 @@ const Goals = () => {
     const today = new Date();
     const diff = Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     return diff;
+  };
+
+  const startEditing = (goal: { id: string; title: string; description?: string }) => {
+    setEditingGoalId(goal.id);
+    setEditTitle(goal.title);
+    setEditDescription(goal.description || '');
+  };
+
+  const saveEdit = () => {
+    if (editingGoalId && editTitle.trim()) {
+      updateGoal(editingGoalId, editTitle.trim(), editDescription.trim());
+      setEditingGoalId(null);
+      setEditTitle('');
+      setEditDescription('');
+    }
+  };
+
+  const cancelEdit = () => {
+    setEditingGoalId(null);
+    setEditTitle('');
+    setEditDescription('');
   };
 
   return (
@@ -145,9 +169,39 @@ const Goals = () => {
                         <span className="opacity-0 hover:opacity-100 transition-opacity">✓</span>
                       </button>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-foreground">{goal.title}</h3>
-                        {goal.description && (
-                          <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
+                        {editingGoalId === goal.id ? (
+                          <div className="space-y-2">
+                            <Input
+                              value={editTitle}
+                              onChange={(e) => setEditTitle(e.target.value)}
+                              className="bg-secondary/50 border-primary/20"
+                              placeholder="Goal title..."
+                              autoFocus
+                            />
+                            <Textarea
+                              value={editDescription}
+                              onChange={(e) => setEditDescription(e.target.value)}
+                              className="bg-secondary/50 border-primary/20 min-h-[60px]"
+                              placeholder="Description (optional)..."
+                            />
+                            <div className="flex gap-2">
+                              <Button size="sm" onClick={saveEdit} className="btn-glow">
+                                <Check className="w-4 h-4 mr-1" />
+                                Save
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={cancelEdit}>
+                                <X className="w-4 h-4 mr-1" />
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                            {goal.description && (
+                              <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
+                            )}
+                          </>
                         )}
                         <div className={`flex items-center gap-2 mt-2 text-xs ${isUrgent ? 'text-destructive' : 'text-muted-foreground'}`}>
                           <Calendar className="w-3 h-3" />
@@ -160,6 +214,14 @@ const Goals = () => {
                           </span>
                         </div>
                       </div>
+                      {editingGoalId !== goal.id && (
+                        <button
+                          onClick={() => startEditing(goal)}
+                          className="p-2 rounded-lg hover:bg-primary/20 text-muted-foreground hover:text-primary transition-all"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                      )}
                       <button
                         onClick={() => deleteGoal(goal.id)}
                         className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-all"

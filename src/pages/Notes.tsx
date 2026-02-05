@@ -113,34 +113,32 @@ const Notes = () => {
             {notes.map((note, index) => (
               <div
                 key={note.id}
-                className={`bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group`}
+                  className={`bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group cursor-default`}
               >
                 <div className="flex justify-between items-start mb-4">
                   <h3 
-                    className="font-bold text-lg text-foreground cursor-pointer hover:text-primary transition-colors flex-1 pr-2"
-                    onClick={() => handleEdit(note)}
+                      className="font-bold text-lg text-foreground flex-1 pr-2"
                   >
                     {note.title}
                   </h3>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <div className="flex gap-1">
                     <button
                       onClick={() => handleEdit(note)}
                       className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all"
+                        title="Edit note"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(note.id)}
                       className="p-2 rounded-lg hover:bg-destructive/20 text-destructive transition-all"
+                        title="Delete note"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <p 
-                  className="text-muted-foreground line-clamp-4 cursor-pointer mb-4"
-                  onClick={() => handleEdit(note)}
-                >
+                  <p className="text-muted-foreground line-clamp-4 mb-4">
                   {note.content || 'No content...'}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
