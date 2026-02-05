@@ -4,7 +4,7 @@ import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useJournal } from '@/hooks/useJournal';
 import { format, parseISO } from 'date-fns';
-import { Calendar, Save, Trash2, BookOpen, Sparkles, Eye, Edit3, Paperclip, X, FileText, Image as ImageIcon } from 'lucide-react';
+import { Calendar, Save, Trash2, BookOpen, Sparkles, Eye, Edit3, Paperclip, X, FileText, Image as ImageIcon, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
@@ -22,6 +22,7 @@ const Journal = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const entry = entries.find(e => e.date === selectedDate);
@@ -32,6 +33,11 @@ const Journal = () => {
 
   const handleDateChange = (date: string) => {
     setSelectedDate(date);
+  };
+
+  const handleEntryClick = (date: string, editMode: boolean) => {
+    setSelectedDate(date);
+    setIsEditing(editMode);
   };
 
   const handleSave = () => {
@@ -123,28 +129,26 @@ const Journal = () => {
                 {format(parseISO(selectedDate), 'EEEE, MMMM d, yyyy')}
               </span>
             </div>
-            {currentEntry && (
-              <div className="ml-auto flex gap-2">
-                <Button
-                  variant={isEditing ? "outline" : "default"}
-                  size="sm"
-                  onClick={() => setIsEditing(false)}
-                  className={!isEditing ? "bg-primary" : ""}
-                >
-                  <Eye className="w-4 h-4 mr-1" />
-                  View
-                </Button>
-                <Button
-                  variant={isEditing ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setIsEditing(true)}
-                  className={isEditing ? "bg-primary" : ""}
-                >
-                  <Edit3 className="w-4 h-4 mr-1" />
-                  Edit
-                </Button>
-              </div>
-            )}
+                <div className="ml-auto flex gap-2">
+                  <Button
+                    variant={isEditing ? "outline" : "default"}
+                    size="sm"
+                    onClick={() => setIsEditing(false)}
+                    className={!isEditing ? "bg-primary" : ""}
+                  >
+                    <Eye className="w-4 h-4 mr-1" />
+                    View
+                  </Button>
+                  <Button
+                    variant={isEditing ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setIsEditing(true)}
+                    className={isEditing ? "bg-primary" : ""}
+                  >
+                    <Edit3 className="w-4 h-4 mr-1" />
+                    Edit
+                  </Button>
+                </div>
           </div>
 
           {isEditing ? (
@@ -167,6 +171,14 @@ const Journal = () => {
                     multiple
                     accept="image/*,.pdf,.doc,.docx,.txt"
                   />
+                  <input
+                    type="file"
+                    ref={cameraInputRef}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    accept="image/*"
+                    capture="environment"
+                  />
                   <Button
                     type="button"
                     variant="outline"
@@ -175,8 +187,21 @@ const Journal = () => {
                     className="transition-all duration-300 hover:scale-105"
                   >
                     <Paperclip className="w-4 h-4 mr-2" />
-                    {isUploading ? 'Uploading...' : 'Attach Files'}
+                    Attach Files
                   </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => cameraInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="transition-all duration-300 hover:scale-105"
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    Camera
+                  </Button>
+                  {isUploading && (
+                    <span className="text-sm text-muted-foreground">Uploading...</span>
+                  )}
                   <span className="text-sm text-muted-foreground">
                     Images, PDFs, documents
                   </span>
@@ -293,20 +318,45 @@ const Journal = () => {
                 .map((entry) => (
                   <div
                     key={entry.id}
-                    onClick={() => handleDateChange(entry.date)}
-                    className="bg-card border border-border rounded-xl p-5 cursor-pointer hover:bg-secondary/40 transition-all duration-300 card-hover group"
+                    className="bg-card border border-border rounded-xl p-5 hover:bg-secondary/40 transition-all duration-300 card-hover group"
                   >
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="font-bold text-foreground text-lg group-hover:text-primary transition-colors">
+                    <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
+                      <span className="font-bold text-foreground text-lg">
                         {format(parseISO(entry.date), 'MMMM d, yyyy')}
                       </span>
-                      <span className="text-sm text-muted-foreground bg-secondary/50 px-3 py-1 rounded-full">
-                        {format(parseISO(entry.date), 'EEEE')}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground bg-secondary/50 px-3 py-1 rounded-full">
+                          {format(parseISO(entry.date), 'EEEE')}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEntryClick(entry.date, false)}
+                          className="h-8"
+                        >
+                          <Eye className="w-4 h-4 mr-1" />
+                          View
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEntryClick(entry.date, true)}
+                          className="h-8"
+                        >
+                          <Edit3 className="w-4 h-4 mr-1" />
+                          Edit
+                        </Button>
+                      </div>
                     </div>
                     <p className="text-muted-foreground line-clamp-2">
                       {entry.content}
                     </p>
+                    {entry.attachments && entry.attachments.length > 0 && (
+                      <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+                        <Paperclip className="w-3 h-3" />
+                        <span>{entry.attachments.length} attachment{entry.attachments.length > 1 ? 's' : ''}</span>
+                      </div>
+                    )}
                   </div>
                 ))}
             </div>
