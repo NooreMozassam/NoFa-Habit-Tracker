@@ -1,0 +1,298 @@
+import { useState, useRef, useEffect } from 'react';
+import { format, parseISO } from 'date-fns';
+import { X, Save, Trash2, Sparkles, Paperclip, Camera, FileText, Edit3, Eye } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+interface Attachment {
+  url: string;
+  name: string;
+  type: string;
+}
+
+interface JournalEntry {
+  id: string;
+  date: string;
+  content: string;
+  attachments?: Attachment[];
+}
+
+interface JournalEntryModalProps {
+  entry: JournalEntry | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (date: string, content: string, attachments: Attachment[]) => void;
+  onDelete: (id: string) => void;
+  initialEditMode: boolean;
+  userId: string | undefined;
+}
+
+const JournalEntryModal = ({
+  entry,
+  isOpen,
+  onClose,
+  onSave,
+  onDelete,
+  initialEditMode,
+  userId,
+}: JournalEntryModalProps) => {
+  const [isEditing, setIsEditing] = useState(initialEditMode);
+  const [content, setContent] = useState(entry?.content || '');
+  const [attachments, setAttachments] = useState<Attachment[]>(entry?.attachments || []);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (entry) {
+      setContent(entry.content || '');
+      setAttachments(entry.attachments || []);
+    }
+    setIsEditing(initialEditMode);
+  }, [entry, initialEditMode]);
+
+  const handleSave = () => {
+    if (content.trim() && entry) {
+      onSave(entry.date, content, attachments);
+      toast.success('Journal entry saved!');
+      setIsEditing(false);
+    }
+  };
+
+  const handleDelete = () => {
+    if (entry) {
+      onDelete(entry.id);
+      toast.success('Journal entry deleted');
+      onClose();
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0 || !userId || !entry) return;
+
+    setIsUploading(true);
+    const newAttachments: Attachment[] = [];
+
+    for (const file of Array.from(files)) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${userId}/${entry.date}/${Date.now()}.${fileExt}`;
+
+      const { error } = await supabase.storage
+        .from('journal-attachments')
+        .upload(fileName, file);
+
+      if (!error) {
+        const { data: urlData } = supabase.storage
+          .from('journal-attachments')
+          .getPublicUrl(fileName);
+
+        newAttachments.push({
+          url: urlData.publicUrl,
+          name: file.name,
+          type: file.type,
+        });
+      }
+    }
+
+    setAttachments(prev => [...prev, ...newAttachments]);
+    setIsUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
+  };
+
+  const removeAttachment = (url: string) => {
+    setAttachments(prev => prev.filter(a => a.url !== url));
+  };
+
+  const isImageType = (type: string) => type.startsWith('image/');
+
+  if (!entry) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card/95 backdrop-blur-xl border-border">
+        <DialogHeader className="space-y-4">
+          <div className="flex items-center justify-between">
+            <DialogTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" />
+              {format(parseISO(entry.date), 'MMMM d, yyyy')}
+            </DialogTitle>
+            <div className="flex gap-2">
+              <Button
+                variant={isEditing ? "outline" : "default"}
+                size="sm"
+                onClick={() => setIsEditing(false)}
+                className={!isEditing ? "bg-primary" : ""}
+              >
+                <Eye className="w-4 h-4" />
+              </Button>
+              <Button
+                variant={isEditing ? "default" : "outline"}
+                size="sm"
+                onClick={() => setIsEditing(true)}
+                className={isEditing ? "bg-primary" : ""}
+              >
+                <Edit3 className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            {format(parseISO(entry.date), 'EEEE')}
+          </p>
+        </DialogHeader>
+
+        <div className="space-y-4 mt-4">
+          {isEditing ? (
+            <>
+              <Textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Write your thoughts..."
+                className="min-h-[250px] resize-none text-base border-2 border-border focus:border-primary transition-all duration-300"
+              />
+
+              {/* File Attachments */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    multiple
+                    accept="image/*,.pdf,.doc,.docx,.txt"
+                  />
+                  <input
+                    type="file"
+                    ref={cameraInputRef}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    accept="image/*"
+                    capture="environment"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                  >
+                    <Paperclip className="w-4 h-4 mr-1" />
+                    Attach
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => cameraInputRef.current?.click()}
+                    disabled={isUploading}
+                  >
+                    <Camera className="w-4 h-4 mr-1" />
+                    Camera
+                  </Button>
+                  {isUploading && (
+                    <span className="text-sm text-muted-foreground">Uploading...</span>
+                  )}
+                </div>
+
+                {attachments.length > 0 && (
+                  <div className="flex flex-wrap gap-3">
+                    {attachments.map((attachment, index) => (
+                      <div
+                        key={index}
+                        className="relative group bg-secondary/50 rounded-lg p-2 flex items-center gap-2"
+                      >
+                        {isImageType(attachment.type) ? (
+                          <img
+                            src={attachment.url}
+                            alt={attachment.name}
+                            className="w-14 h-14 object-cover rounded"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 bg-primary/20 rounded flex items-center justify-center">
+                            <FileText className="w-5 h-5 text-primary" />
+                          </div>
+                        )}
+                        <span className="text-xs text-foreground max-w-[80px] truncate">
+                          {attachment.name}
+                        </span>
+                        <button
+                          onClick={() => removeAttachment(attachment.url)}
+                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-3 justify-end pt-2">
+                <Button 
+                  variant="destructive" 
+                  size="sm"
+                  onClick={handleDelete}
+                >
+                  <Trash2 className="w-4 h-4 mr-1" />
+                  Delete
+                </Button>
+                <Button 
+                  onClick={handleSave}
+                  size="sm"
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Save className="w-4 h-4 mr-1" />
+                  Save
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-4">
+              <div className="min-h-[200px] bg-secondary/30 rounded-xl p-4">
+                <p className="text-base text-foreground whitespace-pre-wrap leading-relaxed">
+                  {content || 'No content yet...'}
+                </p>
+              </div>
+              
+              {attachments.length > 0 && (
+                <div className="flex flex-wrap gap-3">
+                  {attachments.map((attachment, index) => (
+                    <a
+                      key={index}
+                      href={attachment.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-secondary/50 rounded-lg p-2 flex items-center gap-2 hover:bg-secondary transition-colors"
+                    >
+                      {isImageType(attachment.type) ? (
+                        <img
+                          src={attachment.url}
+                          alt={attachment.name}
+                          className="w-14 h-14 object-cover rounded"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 bg-primary/20 rounded flex items-center justify-center">
+                          <FileText className="w-5 h-5 text-primary" />
+                        </div>
+                      )}
+                      <span className="text-xs text-foreground max-w-[80px] truncate">
+                        {attachment.name}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default JournalEntryModal;
