@@ -43,6 +43,7 @@ const JournalEntryModal = ({
   const [content, setContent] = useState(entry?.content || '');
   const [attachments, setAttachments] = useState<Attachment[]>(entry?.attachments || []);
   const [isUploading, setIsUploading] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -262,28 +263,37 @@ const JournalEntryModal = ({
               {attachments.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {attachments.map((attachment, index) => (
-                    <a
-                      key={index}
-                      href={attachment.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-secondary/50 rounded-lg p-2 flex items-center gap-2 hover:bg-secondary transition-colors"
-                    >
-                      {isImageType(attachment.type) ? (
+                    isImageType(attachment.type) ? (
+                      <button
+                        key={index}
+                        onClick={() => setLightboxImage(attachment.url)}
+                        className="bg-secondary/50 rounded-lg p-2 flex items-center gap-2 hover:bg-secondary transition-colors cursor-pointer"
+                      >
                         <img
                           src={attachment.url}
                           alt={attachment.name}
                           className="w-14 h-14 object-cover rounded"
                         />
-                      ) : (
+                        <span className="text-xs text-foreground max-w-[80px] truncate">
+                          {attachment.name}
+                        </span>
+                      </button>
+                    ) : (
+                      <a
+                        key={index}
+                        href={attachment.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-secondary/50 rounded-lg p-2 flex items-center gap-2 hover:bg-secondary transition-colors"
+                      >
                         <div className="w-14 h-14 bg-primary/20 rounded flex items-center justify-center">
                           <FileText className="w-5 h-5 text-primary" />
                         </div>
-                      )}
-                      <span className="text-xs text-foreground max-w-[80px] truncate">
-                        {attachment.name}
-                      </span>
-                    </a>
+                        <span className="text-xs text-foreground max-w-[80px] truncate">
+                          {attachment.name}
+                        </span>
+                      </a>
+                    )
                   ))}
                 </div>
               )}
@@ -291,6 +301,27 @@ const JournalEntryModal = ({
           )}
         </div>
       </DialogContent>
+
+      {/* Lightbox for full-screen image viewing */}
+      {lightboxImage && (
+        <div 
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white hover:text-primary transition-colors"
+            onClick={() => setLightboxImage(null)}
+          >
+            <X className="w-8 h-8" />
+          </button>
+          <img
+            src={lightboxImage}
+            alt="Full size"
+            className="max-w-full max-h-full object-contain rounded-lg"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </Dialog>
   );
 };
