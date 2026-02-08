@@ -272,21 +272,21 @@ const Journal = () => {
                         {format(parseISO(entry.date), 'MMMM d, yyyy')}
                       </span>
                       <div className="flex items-center gap-2">
-                        {/* Action buttons - glowing transparent */}
-                        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1 shadow-lg shadow-primary/20 border-none">
+                        {/* Action buttons - flat icons */}
+                        <div className="flex items-center gap-3">
                           <button
                             onClick={() => handleOpenEntry(entry, false)}
-                            className="p-1.5 rounded-full hover:bg-white/20 transition-colors"
+                            className="p-1.5 hover:opacity-70 transition-opacity"
                             title="View"
                           >
-                            <Eye className="w-4 h-4 text-primary" />
+                            <Eye className="w-5 h-5 text-primary" />
                           </button>
                           <button
                             onClick={() => handleOpenEntry(entry, true)}
-                            className="p-1.5 rounded-full hover:bg-white/20 transition-colors"
+                            className="p-1.5 hover:opacity-70 transition-opacity"
                             title="Edit"
                           >
-                            <Edit3 className="w-4 h-4 text-primary" />
+                            <Edit3 className="w-5 h-5 text-primary" />
                           </button>
                         </div>
                         {/* Day badge */}
