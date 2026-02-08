@@ -8,6 +8,17 @@ import { useGoals } from '@/hooks/useGoals';
 import { BottomNav } from '@/components/BottomNav';
 import { format, formatDistanceToNow } from 'date-fns';
 
+const goalGradients = [
+  'bg-gradient-to-br from-emerald-500/30 via-teal-500/20 to-cyan-500/30',
+  'bg-gradient-to-br from-violet-500/30 via-purple-500/20 to-fuchsia-500/30',
+  'bg-gradient-to-br from-amber-500/30 via-orange-500/20 to-rose-500/30',
+  'bg-gradient-to-br from-blue-500/30 via-indigo-500/20 to-purple-500/30',
+  'bg-gradient-to-br from-pink-500/30 via-rose-500/20 to-red-500/30',
+  'bg-gradient-to-br from-cyan-500/30 via-sky-500/20 to-blue-500/30',
+  'bg-gradient-to-br from-lime-500/30 via-green-500/20 to-emerald-500/30',
+  'bg-gradient-to-br from-rose-500/30 via-pink-500/20 to-fuchsia-500/30',
+];
+
 const Goals = () => {
   const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal } = useGoals();
   const [isOpen, setIsOpen] = useState(false);
@@ -155,10 +166,11 @@ const Goals = () => {
               {pendingGoals.map((goal, index) => {
                 const daysRemaining = getDaysRemaining(goal.deadline);
                 const isUrgent = daysRemaining <= 3;
+                const gradientClass = goalGradients[index % goalGradients.length];
                 return (
                   <div
                     key={goal.id}
-                    className="glass rounded-xl p-4 card-hover"
+                    className={`rounded-xl p-4 card-hover backdrop-blur-sm border-none shadow-lg shadow-primary/10 ${gradientClass}`}
                     style={{ animationDelay: `${index * 0.1}s` }}
                   >
                     <div className="flex items-start gap-3">
@@ -217,16 +229,16 @@ const Goals = () => {
                       {editingGoalId !== goal.id && (
                         <button
                           onClick={() => startEditing(goal)}
-                          className="p-2 rounded-lg hover:bg-primary/20 text-muted-foreground hover:text-primary transition-all"
+                          className="p-2 text-primary hover:opacity-70 transition-all"
                         >
-                          <Edit3 className="w-4 h-4" />
+                          <Edit3 className="w-5 h-5" />
                         </button>
                       )}
                       <button
                         onClick={() => deleteGoal(goal.id)}
-                        className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-all"
+                        className="p-2 text-destructive hover:opacity-70 transition-all"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
                   </div>
@@ -248,32 +260,35 @@ const Goals = () => {
             </div>
           ) : (
             <div className="space-y-3">
-              {achievedGoals.map((goal, index) => (
-                <div
-                  key={goal.id}
-                  className="glass rounded-xl p-4 border-l-4 border-primary/50"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-1 text-xl habit-completed">✅</div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-foreground">{goal.title}</h3>
-                      {goal.description && (
-                        <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
-                      )}
-                      <p className="text-xs text-primary mt-2">
-                        Achieved {goal.completedAt && formatDistanceToNow(new Date(goal.completedAt), { addSuffix: true })}
-                      </p>
+              {achievedGoals.map((goal, index) => {
+                const gradientClass = goalGradients[(index + 3) % goalGradients.length];
+                return (
+                  <div
+                    key={goal.id}
+                    className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 border-l-4 border-l-primary/50 ${gradientClass}`}
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-1 text-xl habit-completed">✅</div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                        {goal.description && (
+                          <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
+                        )}
+                        <p className="text-xs text-primary mt-2">
+                          Achieved {goal.completedAt && formatDistanceToNow(new Date(goal.completedAt), { addSuffix: true })}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => deleteGoal(goal.id)}
+                        className="p-2 text-destructive hover:opacity-70 transition-all"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => deleteGoal(goal.id)}
-                      className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-all"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
@@ -290,32 +305,35 @@ const Goals = () => {
             </div>
           ) : (
             <div className="space-y-3">
-              {failedGoals.map((goal, index) => (
-                <div
-                  key={goal.id}
-                  className="glass rounded-xl p-4 border-l-4 border-destructive/50 opacity-75"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-1 text-xl habit-missed">❌</div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-foreground line-through">{goal.title}</h3>
-                      {goal.description && (
-                        <p className="text-sm text-muted-foreground mt-1 line-through">{goal.description}</p>
-                      )}
-                      <p className="text-xs text-destructive mt-2">
-                        Deadline was {format(new Date(goal.deadline), 'MMM d, yyyy')}
-                      </p>
+              {failedGoals.map((goal, index) => {
+                const gradientClass = goalGradients[(index + 5) % goalGradients.length];
+                return (
+                  <div
+                    key={goal.id}
+                    className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-destructive/10 border-l-4 border-l-destructive/50 opacity-75 ${gradientClass}`}
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-1 text-xl habit-missed">❌</div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground line-through">{goal.title}</h3>
+                        {goal.description && (
+                          <p className="text-sm text-muted-foreground mt-1 line-through">{goal.description}</p>
+                        )}
+                        <p className="text-xs text-destructive mt-2">
+                          Deadline was {format(new Date(goal.deadline), 'MMM d, yyyy')}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => deleteGoal(goal.id)}
+                        className="p-2 text-destructive hover:opacity-70 transition-all"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => deleteGoal(goal.id)}
-                      className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-all"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
