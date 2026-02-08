@@ -273,7 +273,7 @@ const Journal = () => {
                       </span>
                       <div className="flex items-center gap-2">
                         {/* Action buttons - glowing transparent */}
-                        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1 shadow-lg shadow-primary/20">
+                        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1 shadow-lg shadow-primary/20 border-none">
                           <button
                             onClick={() => handleOpenEntry(entry, false)}
                             className="p-1.5 rounded-full hover:bg-white/20 transition-colors"
