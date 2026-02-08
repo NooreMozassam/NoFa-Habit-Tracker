@@ -12,16 +12,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import JournalEntryModal from '@/components/JournalEntryModal';
 
-// Colorful gradient backgrounds for journal cards
+// Professional gradient backgrounds for journal cards (matching notes style)
 const cardColors = [
-  'bg-gradient-to-br from-emerald-900/60 to-emerald-800/40',
-  'bg-gradient-to-br from-teal-900/60 to-teal-800/40',
-  'bg-gradient-to-br from-green-900/60 to-green-800/40',
-  'bg-gradient-to-br from-cyan-900/60 to-cyan-800/40',
-  'bg-gradient-to-br from-lime-900/60 to-lime-800/40',
-  'bg-gradient-to-br from-amber-900/60 to-amber-800/40',
-  'bg-gradient-to-br from-orange-900/60 to-orange-800/40',
-  'bg-gradient-to-br from-rose-900/60 to-rose-800/40',
+  'bg-gradient-to-br from-blue-500/20 to-blue-600/10 border-blue-500/30',
+  'bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border-emerald-500/30',
+  'bg-gradient-to-br from-purple-500/20 to-purple-600/10 border-purple-500/30',
+  'bg-gradient-to-br from-amber-500/20 to-amber-600/10 border-amber-500/30',
+  'bg-gradient-to-br from-rose-500/20 to-rose-600/10 border-rose-500/30',
+  'bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 border-cyan-500/30',
+  'bg-gradient-to-br from-orange-500/20 to-orange-600/10 border-orange-500/30',
+  'bg-gradient-to-br from-teal-500/20 to-teal-600/10 border-teal-500/30',
 ];
 
 const Journal = () => {
@@ -264,46 +264,50 @@ const Journal = () => {
                 .map((entry, index) => (
                   <div
                     key={entry.id}
-                    className={`${cardColors[index % cardColors.length]} backdrop-blur-sm border border-white/10 rounded-xl p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-lg`}
+                    className={`${cardColors[index % cardColors.length]} backdrop-blur-sm border rounded-xl p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-lg`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 mb-2">
-                          {/* Icon buttons on left of day name */}
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => handleOpenEntry(entry, false)}
-                              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-primary"
-                              title="View"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleOpenEntry(entry, true)}
-                              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-primary"
-                              title="Edit"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </button>
-                          </div>
-                          <span className="font-bold text-foreground text-lg">
-                            {format(parseISO(entry.date), 'EEEE')}
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {format(parseISO(entry.date), 'MMM d, yyyy')}
-                          </span>
+                    {/* Header: Date left, Actions + Day right */}
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-primary font-semibold italic">
+                        {format(parseISO(entry.date), 'MMMM d, yyyy')}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {/* Action buttons in pill container */}
+                        <div className="flex items-center bg-background/80 rounded-full px-1 py-0.5">
+                          <button
+                            onClick={() => handleOpenEntry(entry, false)}
+                            className="p-1.5 rounded-full hover:bg-muted transition-colors"
+                            title="View"
+                          >
+                            <Eye className="w-4 h-4 text-muted-foreground" />
+                          </button>
+                          <button
+                            onClick={() => handleOpenEntry(entry, true)}
+                            className="p-1.5 rounded-full hover:bg-muted transition-colors"
+                            title="Edit"
+                          >
+                            <Edit3 className="w-4 h-4 text-amber-500" />
+                          </button>
                         </div>
-                        <p className="text-muted-foreground line-clamp-2">
-                          {entry.content}
-                        </p>
-                        {entry.attachments && entry.attachments.length > 0 && (
-                          <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-                            <Paperclip className="w-3 h-3" />
-                            <span>{entry.attachments.length} attachment{entry.attachments.length > 1 ? 's' : ''}</span>
-                          </div>
-                        )}
+                        {/* Day badge */}
+                        <span className="bg-muted/80 text-foreground text-sm font-medium px-3 py-1 rounded-full">
+                          {format(parseISO(entry.date), 'EEEE')}
+                        </span>
                       </div>
                     </div>
+                    
+                    {/* Content */}
+                    <p className="text-muted-foreground line-clamp-2">
+                      {entry.content}
+                    </p>
+                    
+                    {/* Attachments indicator */}
+                    {entry.attachments && entry.attachments.length > 0 && (
+                      <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+                        <Paperclip className="w-3 h-3" />
+                        <span>{entry.attachments.length} attachment{entry.attachments.length > 1 ? 's' : ''}</span>
+                      </div>
+                    )}
                   </div>
                 ))}
             </div>
