@@ -4,6 +4,7 @@ import { X, Save, Trash2, Sparkles, Paperclip, Camera, FileText, Edit3, Eye } fr
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -44,6 +45,7 @@ const JournalEntryModal = ({
   const [attachments, setAttachments] = useState<Attachment[]>(entry?.attachments || []);
   const [isUploading, setIsUploading] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -66,8 +68,9 @@ const JournalEntryModal = ({
   const handleDelete = () => {
     if (entry) {
       onDelete(entry.id);
-      toast.success('Journal entry deleted');
+      toast.success('Journal entry deleted!');
       onClose();
+      setDeleteConfirmOpen(false);
     }
   };
 
@@ -114,6 +117,7 @@ const JournalEntryModal = ({
   if (!entry) return null;
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card/95 backdrop-blur-xl border-border">
         <DialogHeader className="space-y-4">
@@ -237,7 +241,7 @@ const JournalEntryModal = ({
                 <Button 
                   variant="destructive" 
                   size="sm"
-                  onClick={handleDelete}
+                  onClick={() => setDeleteConfirmOpen(true)}
                 >
                   <Trash2 className="w-4 h-4 mr-1" />
                   Delete
@@ -323,6 +327,15 @@ const JournalEntryModal = ({
         </div>
       )}
     </Dialog>
+
+      <ConfirmDeleteDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleDelete}
+        title="Delete Journal Entry"
+        description="Are you sure you want to delete this journal entry? This action cannot be undone."
+      />
+    </>
   );
 };
 

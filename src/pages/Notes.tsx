@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,8 @@ const Notes = () => {
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
 
   const handleOpenNew = () => {
     setEditingNote(null);
@@ -44,7 +47,7 @@ const Notes = () => {
 
     if (editingNote) {
       updateNote(editingNote, title, content);
-      toast.success('Note updated!');
+      toast.success('Note saved!');
     } else {
       addNote(title, content);
       toast.success('Note created!');
@@ -56,9 +59,18 @@ const Notes = () => {
     setEditingNote(null);
   };
 
-  const handleDelete = (id: string) => {
-    deleteNote(id);
-    toast.success('Note deleted');
+  const confirmDelete = (id: string) => {
+    setDeletingNoteId(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deletingNoteId) {
+      deleteNote(deletingNoteId);
+      toast.success('Note deleted!');
+      setDeletingNoteId(null);
+      setDeleteConfirmOpen(false);
+    }
   };
 
   const noteColors = [
@@ -86,10 +98,7 @@ const Notes = () => {
               </div>
             </div>
           </div>
-          <Button 
-            onClick={handleOpenNew} 
-            className="bg-primary hover:bg-primary/90 btn-glow transition-all duration-300 hover:scale-105"
-          >
+          <Button onClick={handleOpenNew} className="bg-primary hover:bg-primary/90 btn-glow transition-all duration-300 hover:scale-105">
             <Plus className="w-5 h-5 mr-2" />
             New Note
           </Button>
@@ -100,10 +109,7 @@ const Notes = () => {
             <div className="text-6xl mb-6">📝</div>
             <p className="text-xl text-foreground font-semibold mb-2">No notes yet</p>
             <p className="text-muted-foreground mb-6">Create your first note to get started</p>
-            <Button 
-              onClick={handleOpenNew} 
-              className="bg-primary hover:bg-primary/90 btn-glow"
-            >
+            <Button onClick={handleOpenNew} className="bg-primary hover:bg-primary/90 btn-glow">
               <Plus className="w-4 h-4 mr-2" />
               Create Note
             </Button>
@@ -111,36 +117,19 @@ const Notes = () => {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 stagger-fade-in">
             {notes.map((note, index) => (
-              <div
-                key={note.id}
-                  className={`bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group cursor-default`}
-              >
+              <div key={note.id} className={`bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group cursor-default`}>
                 <div className="flex justify-between items-start mb-4">
-                  <h3 
-                      className="font-bold text-lg text-foreground flex-1 pr-2"
-                  >
-                    {note.title}
-                  </h3>
-                    <div className="flex gap-1">
-                    <button
-                      onClick={() => handleEdit(note)}
-                      className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all"
-                        title="Edit note"
-                    >
+                  <h3 className="font-bold text-lg text-foreground flex-1 pr-2">{note.title}</h3>
+                  <div className="flex gap-1">
+                    <button onClick={() => handleEdit(note)} className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all" title="Edit note">
                       <Edit3 className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => handleDelete(note.id)}
-                      className="p-2 rounded-lg hover:bg-destructive/20 text-destructive transition-all"
-                        title="Delete note"
-                    >
+                    <button onClick={() => confirmDelete(note.id)} className="p-2 rounded-lg hover:bg-destructive/20 text-destructive transition-all" title="Delete note">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                  <p className="text-muted-foreground line-clamp-4 mb-4">
-                  {note.content || 'No content...'}
-                </p>
+                <p className="text-muted-foreground line-clamp-4 mb-4">{note.content || 'No content...'}</p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <FileText className="w-3 h-3" />
                   {format(parseISO(note.updatedAt), 'MMM d, yyyy')}
@@ -154,44 +143,15 @@ const Notes = () => {
           <DialogContent className="sm:max-w-[600px] bg-card border-border">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                {editingNote ? (
-                  <>
-                    <Edit3 className="w-5 h-5 text-primary" />
-                    Edit Note
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-5 h-5 text-primary" />
-                    New Note
-                  </>
-                )}
+                {editingNote ? (<><Edit3 className="w-5 h-5 text-primary" />Edit Note</>) : (<><Plus className="w-5 h-5 text-primary" />New Note</>)}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-4">
-              <Input
-                placeholder="Give your note a title..."
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="text-lg font-medium border-2 focus:border-primary transition-all"
-              />
-              <Textarea
-                placeholder="Write your thoughts..."
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="min-h-[200px] resize-none border-2 focus:border-primary transition-all"
-              />
+              <Input placeholder="Give your note a title..." value={title} onChange={(e) => setTitle(e.target.value)} className="text-lg font-medium border-2 focus:border-primary transition-all" />
+              <Textarea placeholder="Write your thoughts..." value={content} onChange={(e) => setContent(e.target.value)} className="min-h-[200px] resize-none border-2 focus:border-primary transition-all" />
               <div className="flex gap-3 justify-end pt-2">
-                <Button 
-                  variant="outline" 
-                  onClick={() => setIsDialogOpen(false)}
-                  className="transition-all duration-300 hover:scale-105"
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  onClick={handleSave} 
-                  className="bg-primary hover:bg-primary/90 btn-glow transition-all duration-300 hover:scale-105"
-                >
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="transition-all duration-300 hover:scale-105">Cancel</Button>
+                <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 btn-glow transition-all duration-300 hover:scale-105">
                   <Save className="w-4 h-4 mr-2" />
                   {editingNote ? 'Update' : 'Save'}
                 </Button>
@@ -199,6 +159,14 @@ const Notes = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        <ConfirmDeleteDialog
+          open={deleteConfirmOpen}
+          onOpenChange={setDeleteConfirmOpen}
+          onConfirm={handleConfirmDelete}
+          title="Delete Note"
+          description="Are you sure you want to delete this note? This action cannot be undone."
+        />
       </main>
 
       <BottomNav />

@@ -3,9 +3,11 @@ import { Habit, DayProgress } from '@/types/habit';
 import { HabitCheckbox } from './HabitCheckbox';
 import { ProgressRing } from './ProgressRing';
 import { EditHabitDialog } from './EditHabitDialog';
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { Trash2, Check, X, Pencil, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isToday, parseISO, isBefore, startOfDay } from 'date-fns';
+import { toast } from 'sonner';
 
 // App starts from January 1, 2026
 const APP_START_DATE = new Date('2026-01-01');
@@ -35,6 +37,8 @@ export function HabitGrid({
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingHabitId, setDeletingHabitId] = useState<string | null>(null);
 
   const isTodayDate = (dateStr: string) => isToday(parseISO(dateStr));
   const isBeforeAppStart = (dateStr: string) => isBefore(parseISO(dateStr), APP_START_DATE);
@@ -47,6 +51,21 @@ export function HabitGrid({
   const handleSaveEdit = (id: string, name: string, emoji: string) => {
     onEditHabit(id, name, emoji);
     setEditingHabit(null);
+    toast.success('Habit saved!');
+  };
+
+  const confirmDeleteHabit = (id: string) => {
+    setDeletingHabitId(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deletingHabitId) {
+      onRemoveHabit(deletingHabitId);
+      toast.success('Habit deleted!');
+      setDeletingHabitId(null);
+      setDeleteConfirmOpen(false);
+    }
   };
 
   // Drag and drop handlers
@@ -163,7 +182,7 @@ export function HabitGrid({
                         <Pencil className="w-3 h-3 sm:w-4 sm:h-4" />
                       </button>
                       <button
-                        onClick={() => onRemoveHabit(habit.id)}
+                        onClick={() => confirmDeleteHabit(habit.id)}
                         className="p-1 sm:p-1.5 md:p-2 rounded-lg hover:bg-destructive/20 text-destructive transition-all duration-300 hover:scale-110"
                         title="Remove habit"
                       >
@@ -275,6 +294,14 @@ export function HabitGrid({
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
         onSave={handleSaveEdit}
+      />
+
+      <ConfirmDeleteDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleConfirmDelete}
+        title="Delete Habit"
+        description="Are you sure you want to delete this habit? All completion history will be lost."
       />
     </>
   );

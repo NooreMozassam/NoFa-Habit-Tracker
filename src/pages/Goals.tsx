@@ -6,7 +6,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useGoals } from '@/hooks/useGoals';
 import { BottomNav } from '@/components/BottomNav';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { format, formatDistanceToNow } from 'date-fns';
+import { toast } from 'sonner';
 
 const goalGradients = [
   'bg-gradient-to-br from-emerald-500/30 via-teal-500/20 to-cyan-500/30',
@@ -28,6 +30,8 @@ const Goals = () => {
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingGoalId, setDeletingGoalId] = useState<string | null>(null);
 
   const handleAddGoal = () => {
     if (title.trim() && deadline) {
@@ -36,6 +40,7 @@ const Goals = () => {
       setDescription('');
       setDeadline('');
       setIsOpen(false);
+      toast.success('Goal created!');
     }
   };
 
@@ -58,6 +63,7 @@ const Goals = () => {
       setEditingGoalId(null);
       setEditTitle('');
       setEditDescription('');
+      toast.success('Goal saved!');
     }
   };
 
@@ -65,6 +71,20 @@ const Goals = () => {
     setEditingGoalId(null);
     setEditTitle('');
     setEditDescription('');
+  };
+
+  const confirmDelete = (id: string) => {
+    setDeletingGoalId(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deletingGoalId) {
+      deleteGoal(deletingGoalId);
+      toast.success('Goal deleted!');
+      setDeletingGoalId(null);
+      setDeleteConfirmOpen(false);
+    }
   };
 
   return (
@@ -95,30 +115,14 @@ const Goals = () => {
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 mt-4">
-                <Input
-                  placeholder="Goal title..."
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="bg-secondary/50 border-primary/20 input-glow"
-                />
-                <Textarea
-                  placeholder="Description (optional)..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="bg-secondary/50 border-primary/20 input-glow min-h-[80px]"
-                />
+                <Input placeholder="Goal title..." value={title} onChange={(e) => setTitle(e.target.value)} className="bg-secondary/50 border-primary/20 input-glow" />
+                <Textarea placeholder="Description (optional)..." value={description} onChange={(e) => setDescription(e.target.value)} className="bg-secondary/50 border-primary/20 input-glow min-h-[80px]" />
                 <div className="space-y-2">
                   <label className="text-sm text-muted-foreground flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
                     Deadline
                   </label>
-                  <Input
-                    type="date"
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                    min={format(new Date(), 'yyyy-MM-dd')}
-                    className="bg-secondary/50 border-primary/20 input-glow"
-                  />
+                  <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} className="bg-secondary/50 border-primary/20 input-glow" />
                 </div>
                 <Button onClick={handleAddGoal} className="w-full btn-glow" disabled={!title.trim() || !deadline}>
                   Add Goal
@@ -168,76 +172,38 @@ const Goals = () => {
                 const isUrgent = daysRemaining <= 3;
                 const gradientClass = goalGradients[index % goalGradients.length];
                 return (
-                  <div
-                    key={goal.id}
-                    className={`rounded-xl p-4 card-hover backdrop-blur-sm border-none shadow-lg shadow-primary/10 ${gradientClass}`}
-                    style={{ animationDelay: `${index * 0.1}s` }}
-                  >
+                  <div key={goal.id} className={`rounded-xl p-4 card-hover backdrop-blur-sm border-none shadow-lg shadow-primary/10 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
                     <div className="flex items-start gap-3">
-                      <button
-                        onClick={() => achieveGoal(goal.id)}
-                        className="mt-1 w-6 h-6 rounded-full border-2 border-primary/50 flex items-center justify-center hover:bg-primary/20 transition-all duration-300 hover:scale-110"
-                      >
+                      <button onClick={() => achieveGoal(goal.id)} className="mt-1 w-6 h-6 rounded-full border-2 border-primary/50 flex items-center justify-center hover:bg-primary/20 transition-all duration-300 hover:scale-110">
                         <span className="opacity-0 hover:opacity-100 transition-opacity">✓</span>
                       </button>
                       <div className="flex-1">
                         {editingGoalId === goal.id ? (
                           <div className="space-y-2">
-                            <Input
-                              value={editTitle}
-                              onChange={(e) => setEditTitle(e.target.value)}
-                              className="bg-secondary/50 border-primary/20"
-                              placeholder="Goal title..."
-                              autoFocus
-                            />
-                            <Textarea
-                              value={editDescription}
-                              onChange={(e) => setEditDescription(e.target.value)}
-                              className="bg-secondary/50 border-primary/20 min-h-[60px]"
-                              placeholder="Description (optional)..."
-                            />
+                            <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="bg-secondary/50 border-primary/20" placeholder="Goal title..." autoFocus />
+                            <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="bg-secondary/50 border-primary/20 min-h-[60px]" placeholder="Description (optional)..." />
                             <div className="flex gap-2">
-                              <Button size="sm" onClick={saveEdit} className="btn-glow">
-                                <Check className="w-4 h-4 mr-1" />
-                                Save
-                              </Button>
-                              <Button size="sm" variant="outline" onClick={cancelEdit}>
-                                <X className="w-4 h-4 mr-1" />
-                                Cancel
-                              </Button>
+                              <Button size="sm" onClick={saveEdit} className="btn-glow"><Check className="w-4 h-4 mr-1" />Save</Button>
+                              <Button size="sm" variant="outline" onClick={cancelEdit}><X className="w-4 h-4 mr-1" />Cancel</Button>
                             </div>
                           </div>
                         ) : (
                           <>
                             <h3 className="font-semibold text-foreground">{goal.title}</h3>
-                            {goal.description && (
-                              <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
-                            )}
+                            {goal.description && <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>}
                           </>
                         )}
                         <div className={`flex items-center gap-2 mt-2 text-xs ${isUrgent ? 'text-destructive' : 'text-muted-foreground'}`}>
                           <Calendar className="w-3 h-3" />
-                          <span>
-                            {daysRemaining === 0
-                              ? 'Due today!'
-                              : daysRemaining > 0
-                              ? `${daysRemaining} day${daysRemaining > 1 ? 's' : ''} left`
-                              : 'Overdue'}
-                          </span>
+                          <span>{daysRemaining === 0 ? 'Due today!' : daysRemaining > 0 ? `${daysRemaining} day${daysRemaining > 1 ? 's' : ''} left` : 'Overdue'}</span>
                         </div>
                       </div>
                       {editingGoalId !== goal.id && (
-                        <button
-                          onClick={() => startEditing(goal)}
-                          className="p-2 text-primary hover:opacity-70 transition-all"
-                        >
+                        <button onClick={() => startEditing(goal)} className="p-2 text-primary hover:opacity-70 transition-all">
                           <Edit3 className="w-5 h-5" />
                         </button>
                       )}
-                      <button
-                        onClick={() => deleteGoal(goal.id)}
-                        className="p-2 text-destructive hover:opacity-70 transition-all"
-                      >
+                      <button onClick={() => confirmDelete(goal.id)} className="p-2 text-destructive hover:opacity-70 transition-all">
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
@@ -263,26 +229,15 @@ const Goals = () => {
               {achievedGoals.map((goal, index) => {
                 const gradientClass = goalGradients[(index + 3) % goalGradients.length];
                 return (
-                  <div
-                    key={goal.id}
-                    className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 border-l-4 border-l-primary/50 ${gradientClass}`}
-                    style={{ animationDelay: `${index * 0.1}s` }}
-                  >
+                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 border-l-4 border-l-primary/50 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
                     <div className="flex items-start gap-3">
                       <div className="mt-1 text-xl habit-completed">✅</div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-foreground">{goal.title}</h3>
-                        {goal.description && (
-                          <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>
-                        )}
-                        <p className="text-xs text-primary mt-2">
-                          Achieved {goal.completedAt && formatDistanceToNow(new Date(goal.completedAt), { addSuffix: true })}
-                        </p>
+                        {goal.description && <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>}
+                        <p className="text-xs text-primary mt-2">Achieved {goal.completedAt && formatDistanceToNow(new Date(goal.completedAt), { addSuffix: true })}</p>
                       </div>
-                      <button
-                        onClick={() => deleteGoal(goal.id)}
-                        className="p-2 text-destructive hover:opacity-70 transition-all"
-                      >
+                      <button onClick={() => confirmDelete(goal.id)} className="p-2 text-destructive hover:opacity-70 transition-all">
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
@@ -308,26 +263,15 @@ const Goals = () => {
               {failedGoals.map((goal, index) => {
                 const gradientClass = goalGradients[(index + 5) % goalGradients.length];
                 return (
-                  <div
-                    key={goal.id}
-                    className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-destructive/10 border-l-4 border-l-destructive/50 opacity-75 ${gradientClass}`}
-                    style={{ animationDelay: `${index * 0.1}s` }}
-                  >
+                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-destructive/10 border-l-4 border-l-destructive/50 opacity-75 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
                     <div className="flex items-start gap-3">
                       <div className="mt-1 text-xl habit-missed">❌</div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-foreground line-through">{goal.title}</h3>
-                        {goal.description && (
-                          <p className="text-sm text-muted-foreground mt-1 line-through">{goal.description}</p>
-                        )}
-                        <p className="text-xs text-destructive mt-2">
-                          Deadline was {format(new Date(goal.deadline), 'MMM d, yyyy')}
-                        </p>
+                        {goal.description && <p className="text-sm text-muted-foreground mt-1 line-through">{goal.description}</p>}
+                        <p className="text-xs text-destructive mt-2">Deadline was {format(new Date(goal.deadline), 'MMM d, yyyy')}</p>
                       </div>
-                      <button
-                        onClick={() => deleteGoal(goal.id)}
-                        className="p-2 text-destructive hover:opacity-70 transition-all"
-                      >
+                      <button onClick={() => confirmDelete(goal.id)} className="p-2 text-destructive hover:opacity-70 transition-all">
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
@@ -338,6 +282,14 @@ const Goals = () => {
           )}
         </section>
       </div>
+
+      <ConfirmDeleteDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleConfirmDelete}
+        title="Delete Goal"
+        description="Are you sure you want to delete this goal? This action cannot be undone."
+      />
 
       <BottomNav />
     </div>
