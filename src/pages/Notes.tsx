@@ -3,12 +3,13 @@ import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useNotes } from '@/hooks/useNotes';
 import { format, parseISO } from 'date-fns';
-import { Plus, Save, Trash2, FileText, StickyNote, Edit3 } from 'lucide-react';
+import { Plus, Save, Trash2, FileText, StickyNote, Edit3, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -17,13 +18,15 @@ import {
 } from '@/components/ui/dialog';
 
 const Notes = () => {
-  const { notes, addNote, updateNote, deleteNote } = useNotes();
+  const { notes, addNote, updateNote, deleteNote, reorderNotes } = useNotes();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const handleOpenNew = () => {
     setEditingNote(null);
@@ -73,6 +76,38 @@ const Notes = () => {
     }
   };
 
+  // Drag handlers
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+    setDragOverIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+    const newNotes = [...notes];
+    const [dragged] = newNotes.splice(draggedIndex, 1);
+    newNotes.splice(dropIndex, 0, dragged);
+    reorderNotes(newNotes);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
   const noteColors = [
     'from-primary/20 to-primary/5',
     'from-warning/20 to-warning/5',
@@ -117,9 +152,24 @@ const Notes = () => {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 stagger-fade-in">
             {notes.map((note, index) => (
-              <div key={note.id} className={`bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group cursor-default`}>
+              <div
+                key={note.id}
+                draggable
+                onDragStart={(e) => handleDragStart(e, index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDrop={(e) => handleDrop(e, index)}
+                onDragEnd={handleDragEnd}
+                className={cn(
+                  `bg-gradient-to-br ${noteColors[index % noteColors.length]} border border-border rounded-2xl p-5 hover:shadow-xl transition-all duration-300 card-hover group cursor-grab active:cursor-grabbing`,
+                  draggedIndex === index && 'opacity-50 scale-[0.98]',
+                  dragOverIndex === index && 'ring-2 ring-primary'
+                )}
+              >
                 <div className="flex justify-between items-start mb-4">
-                  <h3 className="font-bold text-lg text-foreground flex-1 pr-2">{note.title}</h3>
+                  <div className="flex items-center gap-2 flex-1">
+                    <GripVertical className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                    <h3 className="font-bold text-lg text-foreground pr-2">{note.title}</h3>
+                  </div>
                   <div className="flex gap-1">
                     <button onClick={() => handleEdit(note)} className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all" title="Edit note">
                       <Edit3 className="w-4 h-4" />
