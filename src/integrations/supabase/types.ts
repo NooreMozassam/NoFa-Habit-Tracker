@@ -21,6 +21,8 @@ export type Database = {
           deadline: string
           description: string | null
           id: string
+          order_index: number | null
+          priority: string | null
           status: string | null
           title: string
           updated_at: string | null
@@ -32,6 +34,8 @@ export type Database = {
           deadline: string
           description?: string | null
           id?: string
+          order_index?: number | null
+          priority?: string | null
           status?: string | null
           title: string
           updated_at?: string | null
@@ -43,6 +47,8 @@ export type Database = {
           deadline?: string
           description?: string | null
           id?: string
+          order_index?: number | null
+          priority?: string | null
           status?: string | null
           title?: string
           updated_at?: string | null
@@ -148,6 +154,7 @@ export type Database = {
           content: string | null
           created_at: string
           id: string
+          order_index: number | null
           title: string
           updated_at: string
           user_id: string
@@ -157,6 +164,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          order_index?: number | null
           title: string
           updated_at?: string
           user_id: string
@@ -166,6 +174,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          order_index?: number | null
           title?: string
           updated_at?: string
           user_id?: string

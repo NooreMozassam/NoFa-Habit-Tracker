@@ -10,6 +10,7 @@ interface DbNote {
   color: string | null;
   created_at: string;
   updated_at: string;
+  order_index: number | null;
 }
 
 export function useNotes() {
@@ -30,7 +31,7 @@ export function useNotes() {
         .from('notes')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('order_index', { ascending: true });
 
       if (data) {
         setNotes(data.map((n: DbNote) => ({
@@ -40,6 +41,7 @@ export function useNotes() {
           color: n.color || 'blue',
           createdAt: n.created_at,
           updatedAt: n.updated_at,
+          orderIndex: n.order_index ?? 0,
         })));
       }
       setLoading(false);
@@ -53,7 +55,7 @@ export function useNotes() {
 
     const { data, error } = await supabase
       .from('notes')
-      .insert({ user_id: user.id, title, content, color: color || 'blue' })
+      .insert({ user_id: user.id, title, content, color: color || 'blue', order_index: notes.length })
       .select()
       .single();
 
@@ -65,26 +67,33 @@ export function useNotes() {
         color: data.color || 'blue',
         createdAt: data.created_at,
         updatedAt: data.updated_at,
+        orderIndex: data.order_index ?? 0,
       }, ...prev]);
     }
-  }, [user]);
+  }, [user, notes.length]);
 
   const updateNote = useCallback(async (id: string, title: string, content: string) => {
     if (!user) return;
-
     await supabase.from('notes').update({ title, content, updated_at: new Date().toISOString() }).eq('id', id);
     setNotes(prev => prev.map(n => 
-      n.id === id 
-        ? { ...n, title, content, updatedAt: new Date().toISOString() }
-        : n
+      n.id === id ? { ...n, title, content, updatedAt: new Date().toISOString() } : n
     ));
   }, [user]);
 
   const deleteNote = useCallback(async (id: string) => {
     if (!user) return;
-
     await supabase.from('notes').delete().eq('id', id);
     setNotes(prev => prev.filter(n => n.id !== id));
+  }, [user]);
+
+  const reorderNotes = useCallback(async (newNotes: Note[]) => {
+    if (!user) return;
+    setNotes(newNotes);
+    await Promise.all(
+      newNotes.map((n, index) =>
+        supabase.from('notes').update({ order_index: index }).eq('id', n.id)
+      )
+    );
   }, [user]);
 
   return {
@@ -93,5 +102,6 @@ export function useNotes() {
     addNote,
     updateNote,
     deleteNote,
+    reorderNotes,
   };
 }

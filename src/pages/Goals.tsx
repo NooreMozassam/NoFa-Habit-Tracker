@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { Target, Plus, Calendar, Trash2, Trophy, XCircle, Clock, Edit3, Check, X } from 'lucide-react';
+import { Target, Plus, Calendar, Trash2, Trophy, XCircle, Clock, Edit3, Check, X, GripVertical, AlertTriangle, ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useGoals } from '@/hooks/useGoals';
 import { BottomNav } from '@/components/BottomNav';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { GoalPriority } from '@/types/goal';
 import { format, formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 const goalGradients = [
   'bg-gradient-to-br from-emerald-500/30 via-teal-500/20 to-cyan-500/30',
@@ -21,24 +24,35 @@ const goalGradients = [
   'bg-gradient-to-br from-rose-500/30 via-pink-500/20 to-fuchsia-500/30',
 ];
 
+const priorityConfig: Record<GoalPriority, { label: string; icon: typeof ArrowUp; color: string; badge: string }> = {
+  high: { label: 'High', icon: ArrowUp, color: 'text-red-400', badge: 'bg-red-500/20 text-red-400 border-red-500/30' },
+  medium: { label: 'Medium', icon: ArrowRight, color: 'text-yellow-400', badge: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' },
+  low: { label: 'Low', icon: ArrowDown, color: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+};
+
 const Goals = () => {
-  const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal } = useGoals();
+  const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal, reorderGoals } = useGoals();
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [deadline, setDeadline] = useState('');
+  const [priority, setPriority] = useState<GoalPriority>('medium');
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [editPriority, setEditPriority] = useState<GoalPriority>('medium');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingGoalId, setDeletingGoalId] = useState<string | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const handleAddGoal = () => {
     if (title.trim() && deadline) {
-      addGoal(title.trim(), description.trim(), deadline);
+      addGoal(title.trim(), description.trim(), deadline, priority);
       setTitle('');
       setDescription('');
       setDeadline('');
+      setPriority('medium');
       setIsOpen(false);
       toast.success('Goal created!');
     }
@@ -47,30 +61,26 @@ const Goals = () => {
   const getDaysRemaining = (deadline: string) => {
     const deadlineDate = new Date(deadline);
     const today = new Date();
-    const diff = Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    return diff;
+    return Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   };
 
-  const startEditing = (goal: { id: string; title: string; description?: string }) => {
+  const startEditing = (goal: { id: string; title: string; description?: string; priority: GoalPriority }) => {
     setEditingGoalId(goal.id);
     setEditTitle(goal.title);
     setEditDescription(goal.description || '');
+    setEditPriority(goal.priority);
   };
 
   const saveEdit = () => {
     if (editingGoalId && editTitle.trim()) {
-      updateGoal(editingGoalId, editTitle.trim(), editDescription.trim());
+      updateGoal(editingGoalId, editTitle.trim(), editDescription.trim(), editPriority);
       setEditingGoalId(null);
-      setEditTitle('');
-      setEditDescription('');
       toast.success('Goal saved!');
     }
   };
 
   const cancelEdit = () => {
     setEditingGoalId(null);
-    setEditTitle('');
-    setEditDescription('');
   };
 
   const confirmDelete = (id: string) => {
@@ -85,6 +95,49 @@ const Goals = () => {
       setDeletingGoalId(null);
       setDeleteConfirmOpen(false);
     }
+  };
+
+  // Drag handlers for pending goals
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+    setDragOverIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+    const newGoals = [...pendingGoals];
+    const [dragged] = newGoals.splice(draggedIndex, 1);
+    newGoals.splice(dropIndex, 0, dragged);
+    reorderGoals(newGoals);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const PriorityBadge = ({ p }: { p: GoalPriority }) => {
+    const cfg = priorityConfig[p];
+    const Icon = cfg.icon;
+    return (
+      <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${cfg.badge}`}>
+        <Icon className="w-3 h-3" />
+        {cfg.label}
+      </span>
+    );
   };
 
   return (
@@ -117,12 +170,30 @@ const Goals = () => {
               <div className="space-y-4 mt-4">
                 <Input placeholder="Goal title..." value={title} onChange={(e) => setTitle(e.target.value)} className="bg-secondary/50 border-primary/20 input-glow" />
                 <Textarea placeholder="Description (optional)..." value={description} onChange={(e) => setDescription(e.target.value)} className="bg-secondary/50 border-primary/20 input-glow min-h-[80px]" />
-                <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    Deadline
-                  </label>
-                  <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} className="bg-secondary/50 border-primary/20 input-glow" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <label className="text-sm text-muted-foreground flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      Deadline
+                    </label>
+                    <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} className="bg-secondary/50 border-primary/20 input-glow" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm text-muted-foreground flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      Priority
+                    </label>
+                    <Select value={priority} onValueChange={(v) => setPriority(v as GoalPriority)}>
+                      <SelectTrigger className="bg-secondary/50 border-primary/20 input-glow">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="high"><span className="flex items-center gap-2"><ArrowUp className="w-3 h-3 text-red-400" />High</span></SelectItem>
+                        <SelectItem value="medium"><span className="flex items-center gap-2"><ArrowRight className="w-3 h-3 text-yellow-400" />Medium</span></SelectItem>
+                        <SelectItem value="low"><span className="flex items-center gap-2"><ArrowDown className="w-3 h-3 text-blue-400" />Low</span></SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <Button onClick={handleAddGoal} className="w-full btn-glow" disabled={!title.trim() || !deadline}>
                   Add Goal
@@ -172,16 +243,41 @@ const Goals = () => {
                 const isUrgent = daysRemaining <= 3;
                 const gradientClass = goalGradients[index % goalGradients.length];
                 return (
-                  <div key={goal.id} className={`rounded-xl p-4 card-hover backdrop-blur-sm border-none shadow-lg shadow-primary/10 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div
+                    key={goal.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, index)}
+                    onDragOver={(e) => handleDragOver(e, index)}
+                    onDrop={(e) => handleDrop(e, index)}
+                    onDragEnd={handleDragEnd}
+                    className={cn(
+                      `rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 ${gradientClass} cursor-grab active:cursor-grabbing transition-all duration-300`,
+                      draggedIndex === index && 'opacity-50 scale-[0.98]',
+                      dragOverIndex === index && 'ring-2 ring-primary'
+                    )}
+                  >
                     <div className="flex items-start gap-3">
-                      <button onClick={() => achieveGoal(goal.id)} className="mt-1 w-6 h-6 rounded-full border-2 border-primary/50 flex items-center justify-center hover:bg-primary/20 transition-all duration-300 hover:scale-110">
-                        <span className="opacity-0 hover:opacity-100 transition-opacity">✓</span>
-                      </button>
+                      <div className="flex flex-col items-center gap-1 mt-1">
+                        <GripVertical className="w-4 h-4 text-muted-foreground" />
+                        <button onClick={() => achieveGoal(goal.id)} className="w-6 h-6 rounded-full border-2 border-primary/50 flex items-center justify-center hover:bg-primary/20 transition-all duration-300 hover:scale-110">
+                          <span className="opacity-0 hover:opacity-100 transition-opacity">✓</span>
+                        </button>
+                      </div>
                       <div className="flex-1">
                         {editingGoalId === goal.id ? (
                           <div className="space-y-2">
-                            <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="bg-secondary/50 border-primary/20" placeholder="Goal title..." autoFocus />
-                            <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="bg-secondary/50 border-primary/20 min-h-[60px]" placeholder="Description (optional)..." />
+                            <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="bg-secondary/50 border-primary/20" autoFocus />
+                            <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="bg-secondary/50 border-primary/20 min-h-[60px]" />
+                            <Select value={editPriority} onValueChange={(v) => setEditPriority(v as GoalPriority)}>
+                              <SelectTrigger className="bg-secondary/50 border-primary/20 w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="medium">Medium</SelectItem>
+                                <SelectItem value="low">Low</SelectItem>
+                              </SelectContent>
+                            </Select>
                             <div className="flex gap-2">
                               <Button size="sm" onClick={saveEdit} className="btn-glow"><Check className="w-4 h-4 mr-1" />Save</Button>
                               <Button size="sm" variant="outline" onClick={cancelEdit}><X className="w-4 h-4 mr-1" />Cancel</Button>
@@ -189,7 +285,10 @@ const Goals = () => {
                           </div>
                         ) : (
                           <>
-                            <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                              <PriorityBadge p={goal.priority} />
+                            </div>
                             {goal.description && <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>}
                           </>
                         )}
@@ -229,11 +328,14 @@ const Goals = () => {
               {achievedGoals.map((goal, index) => {
                 const gradientClass = goalGradients[(index + 3) % goalGradients.length];
                 return (
-                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 border-l-4 border-l-primary/50 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-primary/10 border-l-4 border-l-primary/50 ${gradientClass}`}>
                     <div className="flex items-start gap-3">
                       <div className="mt-1 text-xl habit-completed">✅</div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-semibold text-foreground">{goal.title}</h3>
+                          <PriorityBadge p={goal.priority} />
+                        </div>
                         {goal.description && <p className="text-sm text-muted-foreground mt-1">{goal.description}</p>}
                         <p className="text-xs text-primary mt-2">Achieved {goal.completedAt && formatDistanceToNow(new Date(goal.completedAt), { addSuffix: true })}</p>
                       </div>
@@ -263,11 +365,14 @@ const Goals = () => {
               {failedGoals.map((goal, index) => {
                 const gradientClass = goalGradients[(index + 5) % goalGradients.length];
                 return (
-                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-destructive/10 border-l-4 border-l-destructive/50 opacity-75 ${gradientClass}`} style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div key={goal.id} className={`rounded-xl p-4 backdrop-blur-sm border-none shadow-lg shadow-destructive/10 border-l-4 border-l-destructive/50 opacity-75 ${gradientClass}`}>
                     <div className="flex items-start gap-3">
                       <div className="mt-1 text-xl habit-missed">❌</div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-foreground line-through">{goal.title}</h3>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-semibold text-foreground line-through">{goal.title}</h3>
+                          <PriorityBadge p={goal.priority} />
+                        </div>
                         {goal.description && <p className="text-sm text-muted-foreground mt-1 line-through">{goal.description}</p>}
                         <p className="text-xs text-destructive mt-2">Deadline was {format(new Date(goal.deadline), 'MMM d, yyyy')}</p>
                       </div>
