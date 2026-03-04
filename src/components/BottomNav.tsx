@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, FileText, Target, User } from 'lucide-react';
+import { Home, BookOpen, FileText, Target, User, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
