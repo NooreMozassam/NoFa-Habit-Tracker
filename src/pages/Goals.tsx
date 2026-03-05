@@ -6,6 +6,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useGoals } from '@/hooks/useGoals';
+import { useAppMode } from '@/hooks/useAppMode';
+import { TraderGoals } from '@/components/trader/TraderGoals';
 import { BottomNav } from '@/components/BottomNav';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { GoalPriority } from '@/types/goal';
@@ -31,6 +33,7 @@ const priorityConfig: Record<GoalPriority, { label: string; icon: typeof ArrowUp
 };
 
 const Goals = () => {
+  const { mode } = useAppMode();
   const { pendingGoals, achievedGoals, failedGoals, addGoal, achieveGoal, deleteGoal, updateGoal, reorderGoals } = useGoals();
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -139,6 +142,17 @@ const Goals = () => {
       </span>
     );
   };
+
+  if (mode === 'trader') {
+    return (
+      <div className="min-h-screen bg-background pb-24">
+        <main className="container mx-auto px-4 py-8 page-enter">
+          <TraderGoals />
+        </main>
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24">

@@ -1,8 +1,9 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, FileText, Target, User, Settings } from 'lucide-react';
+import { Home, BookOpen, FileText, Target, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAppMode } from '@/hooks/useAppMode';
 
-const navItems = [
+const navItemsGeneral = [
   { path: '/', icon: Home, label: 'Home' },
   { path: '/journal', icon: BookOpen, label: 'Journal' },
   { path: '/notes', icon: FileText, label: 'Notes' },
@@ -10,8 +11,18 @@ const navItems = [
   { path: '/profile', icon: User, label: 'Profile' },
 ];
 
+const navItemsTrader = [
+  { path: '/', icon: Home, label: 'Dashboard' },
+  { path: '/journal', icon: BookOpen, label: 'Trades' },
+  { path: '/notes', icon: FileText, label: 'Strategy' },
+  { path: '/goals', icon: Target, label: 'Goals' },
+  { path: '/profile', icon: User, label: 'Profile' },
+];
+
 export function BottomNav() {
   const location = useLocation();
+  const { mode } = useAppMode();
+  const navItems = mode === 'trader' ? navItemsTrader : navItemsGeneral;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border z-50">

@@ -250,6 +250,117 @@ export type Database = {
         }
         Relationships: []
       }
+      trader_goals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          status: string
+          target_date: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          target_date: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          target_date?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trader_journal: {
+        Row: {
+          chart_image_url: string | null
+          created_at: string
+          direction: string
+          emotion_after: string
+          emotion_before: string
+          entry_price: number
+          id: string
+          mistake_notes: string | null
+          mistake_tag: string | null
+          pair: string
+          result: string
+          stop_loss: number
+          take_profit: number
+          trade_date: string
+          user_id: string
+        }
+        Insert: {
+          chart_image_url?: string | null
+          created_at?: string
+          direction: string
+          emotion_after: string
+          emotion_before: string
+          entry_price: number
+          id?: string
+          mistake_notes?: string | null
+          mistake_tag?: string | null
+          pair: string
+          result: string
+          stop_loss: number
+          take_profit: number
+          trade_date?: string
+          user_id: string
+        }
+        Update: {
+          chart_image_url?: string | null
+          created_at?: string
+          direction?: string
+          emotion_after?: string
+          emotion_before?: string
+          entry_price?: number
+          id?: string
+          mistake_notes?: string | null
+          mistake_tag?: string | null
+          pair?: string
+          result?: string
+          stop_loss?: number
+          take_profit?: number
+          trade_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trader_notes: {
+        Row: {
+          content: string | null
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           checklist_id: string | null
