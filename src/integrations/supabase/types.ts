@@ -214,6 +214,113 @@ export type Database = {
         }
         Relationships: []
       }
+      trader_checklists: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          key_levels_marked: boolean
+          market_bias_defined: boolean
+          max_daily_loss: number | null
+          news_checked: boolean
+          risk_per_trade: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          key_levels_marked?: boolean
+          market_bias_defined?: boolean
+          max_daily_loss?: number | null
+          news_checked?: boolean
+          risk_per_trade?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          key_levels_marked?: boolean
+          market_bias_defined?: boolean
+          max_daily_loss?: number | null
+          news_checked?: boolean
+          risk_per_trade?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trades: {
+        Row: {
+          checklist_id: string | null
+          created_at: string
+          date: string
+          discipline_score: number | null
+          emotion_after: string
+          emotion_before: string
+          entry_followed: boolean
+          id: string
+          improvement: string | null
+          is_aplus_setup: boolean | null
+          main_mistake: string | null
+          result: string
+          review_completed: boolean
+          risk_percent: number
+          risk_reward_ratio: number
+          setup_followed: boolean
+          stop_loss_used: boolean
+          user_id: string
+        }
+        Insert: {
+          checklist_id?: string | null
+          created_at?: string
+          date?: string
+          discipline_score?: number | null
+          emotion_after: string
+          emotion_before: string
+          entry_followed: boolean
+          id?: string
+          improvement?: string | null
+          is_aplus_setup?: boolean | null
+          main_mistake?: string | null
+          result: string
+          review_completed?: boolean
+          risk_percent: number
+          risk_reward_ratio: number
+          setup_followed: boolean
+          stop_loss_used: boolean
+          user_id: string
+        }
+        Update: {
+          checklist_id?: string | null
+          created_at?: string
+          date?: string
+          discipline_score?: number | null
+          emotion_after?: string
+          emotion_before?: string
+          entry_followed?: boolean
+          id?: string
+          improvement?: string | null
+          is_aplus_setup?: boolean | null
+          main_mistake?: string | null
+          result?: string
+          review_completed?: boolean
+          risk_percent?: number
+          risk_reward_ratio?: number
+          setup_followed?: boolean
+          stop_loss_used?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "trader_checklists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
