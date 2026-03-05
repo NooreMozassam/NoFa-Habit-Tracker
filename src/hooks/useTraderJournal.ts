@@ -1,0 +1,103 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { toast } from 'sonner';
+
+export interface TraderJournalEntry {
+  id: string;
+  userId: string;
+  pair: string;
+  direction: 'buy' | 'sell';
+  entryPrice: number;
+  stopLoss: number;
+  takeProfit: number;
+  result: 'tp_hit' | 'sl_hit' | 'manual_exit';
+  mistakeTag: string | null;
+  mistakeNotes: string | null;
+  emotionBefore: string;
+  emotionAfter: string;
+  chartImageUrl: string | null;
+  tradeDate: string;
+  createdAt: string;
+}
+
+export const MISTAKE_TAGS = [
+  'Early Entry',
+  'Late Entry',
+  'Overtrading',
+  'Ignored Stop Loss',
+  'Revenge Trading',
+  'Bad Risk Management',
+  'Other',
+] as const;
+
+function mapEntry(row: any): TraderJournalEntry {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    pair: row.pair,
+    direction: row.direction,
+    entryPrice: Number(row.entry_price),
+    stopLoss: Number(row.stop_loss),
+    takeProfit: Number(row.take_profit),
+    result: row.result,
+    mistakeTag: row.mistake_tag,
+    mistakeNotes: row.mistake_notes,
+    emotionBefore: row.emotion_before,
+    emotionAfter: row.emotion_after,
+    chartImageUrl: row.chart_image_url,
+    tradeDate: row.trade_date,
+    createdAt: row.created_at,
+  };
+}
+
+export function useTraderJournal() {
+  const { user } = useAuth();
+  const [entries, setEntries] = useState<TraderJournalEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchEntries = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    const { data, error } = await supabase
+      .from('trader_journal')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('trade_date', { ascending: false });
+    if (!error) setEntries((data || []).map(mapEntry));
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchEntries(); }, [fetchEntries]);
+
+  const addEntry = useCallback(async (entry: Omit<TraderJournalEntry, 'id' | 'userId' | 'createdAt'>) => {
+    if (!user) return;
+    const { error } = await supabase.from('trader_journal').insert({
+      user_id: user.id,
+      pair: entry.pair,
+      direction: entry.direction,
+      entry_price: entry.entryPrice,
+      stop_loss: entry.stopLoss,
+      take_profit: entry.takeProfit,
+      result: entry.result,
+      mistake_tag: entry.mistakeTag,
+      mistake_notes: entry.mistakeNotes,
+      emotion_before: entry.emotionBefore,
+      emotion_after: entry.emotionAfter,
+      chart_image_url: entry.chartImageUrl,
+      trade_date: entry.tradeDate,
+    });
+    if (error) { toast.error('Failed to save trade'); return; }
+    toast.success('Trade logged!');
+    await fetchEntries();
+  }, [user, fetchEntries]);
+
+  const deleteEntry = useCallback(async (id: string) => {
+    const { error } = await supabase.from('trader_journal').delete().eq('id', id);
+    if (error) { toast.error('Failed to delete'); return; }
+    toast.success('Trade deleted');
+    await fetchEntries();
+  }, [fetchEntries]);
+
+  return { entries, loading, addEntry, deleteEntry };
+}

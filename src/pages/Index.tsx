@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { HabitGrid } from '@/components/HabitGrid';
@@ -8,18 +7,11 @@ import { AddHabitDialog } from '@/components/AddHabitDialog';
 import { ProgressRing } from '@/components/ProgressRing';
 import { TradingDisciplineTracker } from '@/components/trader/TradingDisciplineTracker';
 import { useHabits } from '@/hooks/useHabits';
+import { useAppMode } from '@/hooks/useAppMode';
 import { Target, Flame, Trophy, TrendingUp, Sparkles } from 'lucide-react';
 
-type AppMode = 'general' | 'trader';
-
 const Index = () => {
-  const [mode, setMode] = useState<AppMode>(() => {
-    return (localStorage.getItem('app-mode') as AppMode) || 'general';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('app-mode', mode);
-  }, [mode]);
+  const { mode, setMode } = useAppMode();
 
   const {
     habits,

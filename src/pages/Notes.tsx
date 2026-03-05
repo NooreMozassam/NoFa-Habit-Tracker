@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useNotes } from '@/hooks/useNotes';
+import { useAppMode } from '@/hooks/useAppMode';
+import { TraderNotes } from '@/components/trader/TraderNotes';
 import { format, parseISO } from 'date-fns';
 import { Plus, Save, Trash2, FileText, StickyNote, Edit3, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 
 const Notes = () => {
+  const { mode } = useAppMode();
   const { notes, addNote, updateNote, deleteNote, reorderNotes } = useNotes();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<string | null>(null);
@@ -114,6 +117,16 @@ const Notes = () => {
     'from-destructive/20 to-destructive/5',
     'from-secondary to-secondary/50',
   ];
+
+  if (mode === 'trader') {
+    return (
+      <div className="min-h-screen bg-background pb-24">
+        <Header />
+        <main className="container mx-auto px-4 py-8 page-enter"><TraderNotes /></main>
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24">
