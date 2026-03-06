@@ -3,7 +3,9 @@ import { PreTradeChecklist } from './PreTradeChecklist';
 import { TradeEntryForm } from './TradeEntryForm';
 import { PostTradeReview } from './PostTradeReview';
 import { TraderAnalytics } from './TraderAnalytics';
-import { Loader2 } from 'lucide-react';
+import { Loader2, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 export function TradingDisciplineTracker() {
   const {
@@ -40,6 +42,15 @@ export function TradingDisciplineTracker() {
       </div>
 
       <TraderAnalytics analytics={analytics} />
+      
+      <div className="flex justify-center">
+        <Button asChild variant="outline" className="gap-2">
+          <Link to="/trade-history">
+            <History className="w-4 h-4" /> View Trade History
+          </Link>
+        </Button>
+      </div>
+
       <PreTradeChecklist checklist={checklist} isComplete={isChecklistComplete} onUpdate={saveChecklist} />
       <TradeEntryForm isChecklistComplete={isChecklistComplete} onSubmit={logTrade} />
       <PostTradeReview trades={trades} onSubmitReview={submitReview} />
