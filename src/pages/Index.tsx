@@ -38,14 +38,14 @@ const Index = () => {
       <Header />
       
       <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 space-y-4 sm:space-y-6 md:space-y-8 page-enter">
-        {/* Mode Toggle */}
+        {/* Mode Toggle - smooth transition */}
         <div className="flex justify-center">
           <div className="inline-flex items-center bg-secondary rounded-full p-1 border border-border">
             <button
               onClick={() => setMode('general')}
-              className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 ${
+              className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 will-change-transform ${
                 mode === 'general'
-                  ? 'bg-primary text-primary-foreground shadow-lg'
+                  ? 'bg-primary text-primary-foreground shadow-lg scale-[1.02]'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -53,9 +53,9 @@ const Index = () => {
             </button>
             <button
               onClick={() => setMode('trader')}
-              className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 ${
+              className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 will-change-transform ${
                 mode === 'trader'
-                  ? 'bg-primary text-primary-foreground shadow-lg'
+                  ? 'bg-primary text-primary-foreground shadow-lg scale-[1.02]'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -64,6 +64,7 @@ const Index = () => {
           </div>
         </div>
 
+        <div className="transition-opacity duration-300 ease-in-out" key={mode}>
         {mode === 'trader' ? (
           <TradingDisciplineTracker />
         ) : (
@@ -179,6 +180,7 @@ const Index = () => {
             </div>
           </>
         )}
+        </div>
       </main>
 
       <BottomNav />

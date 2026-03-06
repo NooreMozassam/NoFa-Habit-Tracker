@@ -14,6 +14,9 @@ import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import { lazy, Suspense } from "react";
+
+const TradeHistoryPage = lazy(() => import("./pages/TradeHistoryPage"));
 
 const queryClient = new QueryClient();
 
@@ -33,6 +36,7 @@ const App = () => (
           <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+          <Route path="/trade-history" element={<ProtectedRoute><Suspense fallback={null}><TradeHistoryPage /></Suspense></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
