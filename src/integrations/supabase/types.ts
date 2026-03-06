@@ -283,6 +283,7 @@ export type Database = {
       trader_journal: {
         Row: {
           chart_image_url: string | null
+          chart_image_urls: Json | null
           created_at: string
           direction: string
           emotion_after: string
@@ -300,6 +301,7 @@ export type Database = {
         }
         Insert: {
           chart_image_url?: string | null
+          chart_image_urls?: Json | null
           created_at?: string
           direction: string
           emotion_after: string
@@ -317,6 +319,7 @@ export type Database = {
         }
         Update: {
           chart_image_url?: string | null
+          chart_image_urls?: Json | null
           created_at?: string
           direction?: string
           emotion_after?: string
