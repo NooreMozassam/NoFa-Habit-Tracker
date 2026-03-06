@@ -4,7 +4,7 @@ import { EMOTION_OPTIONS } from '@/types/trader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { format, parseISO } from 'date-fns';
-import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,8 +33,9 @@ export function TraderJournal() {
   const [isOpen, setIsOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const [viewImage, setViewImage] = useState<string | null>(null);
+  const [chartPreviews, setChartPreviews] = useState<string[]>([]);
+  const [viewImages, setViewImages] = useState<string[] | null>(null);
+  const [viewIndex, setViewIndex] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
@@ -49,7 +50,7 @@ export function TraderJournal() {
     emotionAfter: '',
     mistakeTag: '',
     mistakeNotes: '',
-    chartImageUrl: null as string | null,
+    chartImageUrls: [] as string[],
   });
 
   const resetForm = () => {
@@ -57,31 +58,38 @@ export function TraderJournal() {
       tradeDate: format(new Date(), 'yyyy-MM-dd'),
       pair: '', direction: '', entryPrice: '', stopLoss: '', takeProfit: '',
       result: '', emotionBefore: '', emotionAfter: '', mistakeTag: '', mistakeNotes: '',
-      chartImageUrl: null,
+      chartImageUrls: [],
     });
-    setChartPreview(null);
+    setChartPreviews([]);
   };
 
   const handleChartUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Max 5MB'); return;
-    }
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      alert('Only PNG, JPG, WEBP allowed'); return;
-    }
+    const files = e.target.files;
+    if (!files || !user) return;
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from('trader-charts').upload(path, file);
-    if (!error) {
-      const { data } = supabase.storage.from('trader-charts').getPublicUrl(path);
-      setForm(f => ({ ...f, chartImageUrl: data.publicUrl }));
-      setChartPreview(URL.createObjectURL(file));
+    const newUrls: string[] = [];
+    const newPreviews: string[] = [];
+    for (const file of Array.from(files)) {
+      if (file.size > 5 * 1024 * 1024) { alert('Max 5MB per file'); continue; }
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) { alert('Only PNG, JPG, WEBP'); continue; }
+      const ext = file.name.split('.').pop();
+      const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await supabase.storage.from('trader-charts').upload(path, file);
+      if (!error) {
+        const { data } = supabase.storage.from('trader-charts').getPublicUrl(path);
+        newUrls.push(data.publicUrl);
+        newPreviews.push(URL.createObjectURL(file));
+      }
     }
+    setForm(f => ({ ...f, chartImageUrls: [...f.chartImageUrls, ...newUrls] }));
+    setChartPreviews(p => [...p, ...newPreviews]);
     setUploading(false);
     if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const removeChartImage = (index: number) => {
+    setForm(f => ({ ...f, chartImageUrls: f.chartImageUrls.filter((_, i) => i !== index) }));
+    setChartPreviews(p => p.filter((_, i) => i !== index));
   };
 
   const isValid = form.pair && form.direction && form.entryPrice && form.stopLoss && form.takeProfit
@@ -101,23 +109,30 @@ export function TraderJournal() {
       emotionAfter: form.emotionAfter,
       mistakeTag: form.mistakeTag || null,
       mistakeNotes: form.mistakeNotes || null,
-      chartImageUrl: form.chartImageUrl,
+      chartImageUrl: form.chartImageUrls[0] || null,
+      chartImageUrls: form.chartImageUrls,
     });
     resetForm();
     setIsOpen(false);
   };
 
+  const getEntryImages = (entry: typeof entries[0]) => {
+    if (entry.chartImageUrls.length > 0) return entry.chartImageUrls;
+    if (entry.chartImageUrl) return [entry.chartImageUrl];
+    return [];
+  };
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20">
-            <BookOpen className="w-6 h-6 text-primary" />
+          <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/20">
+            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Trade Journal</h1>
-            <p className="text-muted-foreground">Log and review your trades</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Trade Journal</h1>
+            <p className="text-sm text-muted-foreground">Log and review your trades</p>
           </div>
         </div>
         <Button onClick={() => { resetForm(); setIsOpen(true); }} className="bg-primary hover:bg-primary/90 btn-glow">
@@ -138,26 +153,28 @@ export function TraderJournal() {
         <div className="grid gap-4 stagger-fade-in">
           {entries.map((entry, index) => {
             const rc = resultOptions.find(r => r.value === entry.result);
+            const images = getEntryImages(entry);
             return (
-              <div key={entry.id} className={`${cardColors[index % cardColors.length]} backdrop-blur-sm border rounded-xl p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-lg`}>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-primary font-semibold italic">
+              <div key={entry.id} className={`${cardColors[index % cardColors.length]} backdrop-blur-sm border rounded-xl p-4 sm:p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-lg`}>
+                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <span className="text-primary font-semibold italic text-sm sm:text-base">
                       {format(parseISO(entry.tradeDate), 'MMM d, yyyy')}
                     </span>
-                    <span className="bg-muted/80 text-foreground text-sm font-bold px-3 py-1 rounded-full">
+                    <span className="bg-muted/80 text-foreground text-xs sm:text-sm font-bold px-2 sm:px-3 py-1 rounded-full">
                       {entry.pair}
                     </span>
-                    <span className={`flex items-center gap-1 text-sm font-semibold ${entry.direction === 'buy' ? 'text-green-400' : 'text-red-400'}`}>
-                      {entry.direction === 'buy' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                    <span className={`flex items-center gap-1 text-xs sm:text-sm font-semibold ${entry.direction === 'buy' ? 'text-green-400' : 'text-red-400'}`}>
+                      {entry.direction === 'buy' ? <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" /> : <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4" />}
                       {entry.direction.toUpperCase()}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-sm font-bold ${rc?.color}`}>{rc?.label}</span>
-                    {entry.chartImageUrl && (
-                      <button onClick={() => setViewImage(entry.chartImageUrl)} className="p-1.5 hover:opacity-70">
+                    <span className={`text-xs sm:text-sm font-bold ${rc?.color}`}>{rc?.label}</span>
+                    {images.length > 0 && (
+                      <button onClick={() => { setViewImages(images); setViewIndex(0); }} className="p-1.5 hover:opacity-70">
                         <Image className="w-4 h-4 text-primary" />
+                        {images.length > 1 && <span className="text-[10px] text-primary ml-0.5">{images.length}</span>}
                       </button>
                     )}
                     <button onClick={() => setDeleteId(entry.id)} className="p-1.5 hover:opacity-70 text-destructive">
@@ -165,19 +182,35 @@ export function TraderJournal() {
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-3 text-sm mb-2">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 text-xs sm:text-sm mb-2">
                   <div><span className="text-muted-foreground">Entry:</span> <span className="text-foreground font-medium">{entry.entryPrice}</span></div>
                   <div><span className="text-muted-foreground">SL:</span> <span className="text-red-400 font-medium">{entry.stopLoss}</span></div>
                   <div><span className="text-muted-foreground">TP:</span> <span className="text-green-400 font-medium">{entry.takeProfit}</span></div>
                 </div>
-                <div className="flex items-center gap-4 text-sm">
+                <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm flex-wrap">
                   <span className="text-muted-foreground">Before: {EMOTION_OPTIONS.find(e => e.value === entry.emotionBefore)?.emoji} {entry.emotionBefore}</span>
                   <span className="text-muted-foreground">After: {EMOTION_OPTIONS.find(e => e.value === entry.emotionAfter)?.emoji} {entry.emotionAfter}</span>
                 </div>
                 {entry.mistakeTag && (
                   <div className="mt-2 text-sm">
                     <span className="bg-destructive/20 text-destructive px-2 py-0.5 rounded-full text-xs font-semibold">{entry.mistakeTag}</span>
-                    {entry.mistakeNotes && <p className="text-muted-foreground mt-1">{entry.mistakeNotes}</p>}
+                    {entry.mistakeNotes && <p className="text-muted-foreground mt-1 text-xs sm:text-sm">{entry.mistakeNotes}</p>}
+                  </div>
+                )}
+                {/* Before/After Chart Comparison */}
+                {images.length >= 2 && (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">📸 Before / After</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="relative">
+                        <span className="absolute top-1 left-1 bg-background/80 text-[10px] font-bold px-1.5 py-0.5 rounded text-foreground z-10">Before</span>
+                        <img src={images[0]} alt="Before" className="w-full h-24 sm:h-32 object-cover rounded-lg cursor-pointer border border-border" onClick={() => { setViewImages(images); setViewIndex(0); }} />
+                      </div>
+                      <div className="relative">
+                        <span className="absolute top-1 left-1 bg-background/80 text-[10px] font-bold px-1.5 py-0.5 rounded text-foreground z-10">After</span>
+                        <img src={images[1]} alt="After" className="w-full h-24 sm:h-32 object-cover rounded-lg cursor-pointer border border-border" onClick={() => { setViewImages(images); setViewIndex(1); }} />
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -284,20 +317,28 @@ export function TraderJournal() {
               />
             </div>
 
-            {/* Chart Upload */}
+            {/* Multiple Chart Upload */}
             <div className="border-t border-border pt-4 space-y-3">
-              <h3 className="text-sm font-bold text-foreground">Chart Screenshot</h3>
-              <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg,.webp" onChange={handleChartUpload} className="hidden" />
+              <h3 className="text-sm font-bold text-foreground">Chart Screenshots</h3>
+              <p className="text-xs text-muted-foreground">Upload before/after charts or multiple screenshots</p>
+              <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg,.webp" multiple onChange={handleChartUpload} className="hidden" />
               <Button type="button" variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading} className="w-full">
-                <Upload className="w-4 h-4 mr-2" /> {uploading ? 'Uploading...' : 'Upload TradingView Chart'}
+                <Upload className="w-4 h-4 mr-2" /> {uploading ? 'Uploading...' : 'Upload Charts (multiple)'}
               </Button>
-              <p className="text-xs text-muted-foreground">PNG, JPG, WEBP • Max 5MB</p>
-              {chartPreview && (
-                <div className="relative">
-                  <img src={chartPreview} alt="Chart" className="rounded-lg w-full max-h-48 object-cover" />
-                  <button onClick={() => { setChartPreview(null); setForm(f => ({ ...f, chartImageUrl: null })); }} className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1">
-                    <X className="w-3 h-3" />
-                  </button>
+              <p className="text-xs text-muted-foreground">PNG, JPG, WEBP • Max 5MB each</p>
+              {chartPreviews.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {chartPreviews.map((preview, i) => (
+                    <div key={i} className="relative group">
+                      <span className="absolute top-1 left-1 bg-background/80 text-[10px] font-bold px-1.5 py-0.5 rounded text-foreground z-10">
+                        {i === 0 ? 'Before' : i === 1 ? 'After' : `#${i + 1}`}
+                      </span>
+                      <img src={preview} alt={`Chart ${i + 1}`} className="rounded-lg w-full h-24 object-cover border border-border" />
+                      <button onClick={() => removeChartImage(i)} className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -312,10 +353,49 @@ export function TraderJournal() {
         </DialogContent>
       </Dialog>
 
-      {/* Image Lightbox */}
-      <Dialog open={!!viewImage} onOpenChange={() => setViewImage(null)}>
-        <DialogContent className="sm:max-w-[800px] bg-card border-border p-2">
-          {viewImage && <img src={viewImage} alt="Chart" className="w-full rounded-lg" />}
+      {/* Image Lightbox with navigation */}
+      <Dialog open={!!viewImages} onOpenChange={() => setViewImages(null)}>
+        <DialogContent className="sm:max-w-[800px] bg-card border-border p-2 sm:p-4">
+          {viewImages && viewImages.length > 0 && (
+            <div className="space-y-3">
+              <div className="relative">
+                <img src={viewImages[viewIndex]} alt={`Chart ${viewIndex + 1}`} className="w-full rounded-lg" />
+                {viewImages.length > 1 && (
+                  <>
+                    <button
+                      onClick={() => setViewIndex(i => (i - 1 + viewImages.length) % viewImages.length)}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 rounded-full p-2 hover:bg-background transition-colors"
+                    >
+                      <ChevronLeft className="w-5 h-5 text-foreground" />
+                    </button>
+                    <button
+                      onClick={() => setViewIndex(i => (i + 1) % viewImages.length)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 rounded-full p-2 hover:bg-background transition-colors"
+                    >
+                      <ChevronRight className="w-5 h-5 text-foreground" />
+                    </button>
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-background/80 px-3 py-1 rounded-full text-xs font-semibold text-foreground">
+                      {viewIndex === 0 ? 'Before' : viewIndex === 1 ? 'After' : `#${viewIndex + 1}`} • {viewIndex + 1}/{viewImages.length}
+                    </div>
+                  </>
+                )}
+              </div>
+              {/* Thumbnail strip */}
+              {viewImages.length > 1 && (
+                <div className="flex gap-2 justify-center overflow-x-auto py-1">
+                  {viewImages.map((img, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setViewIndex(i)}
+                      className={`w-16 h-12 rounded-md overflow-hidden border-2 transition-all flex-shrink-0 ${i === viewIndex ? 'border-primary scale-105' : 'border-border opacity-60 hover:opacity-100'}`}
+                    >
+                      <img src={img} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

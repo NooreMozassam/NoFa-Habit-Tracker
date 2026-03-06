@@ -17,6 +17,7 @@ export interface TraderJournalEntry {
   emotionBefore: string;
   emotionAfter: string;
   chartImageUrl: string | null;
+  chartImageUrls: string[];
   tradeDate: string;
   createdAt: string;
 }
@@ -46,6 +47,7 @@ function mapEntry(row: any): TraderJournalEntry {
     emotionBefore: row.emotion_before,
     emotionAfter: row.emotion_after,
     chartImageUrl: row.chart_image_url,
+    chartImageUrls: Array.isArray(row.chart_image_urls) ? row.chart_image_urls : [],
     tradeDate: row.trade_date,
     createdAt: row.created_at,
   };
@@ -85,6 +87,7 @@ export function useTraderJournal() {
       emotion_before: entry.emotionBefore,
       emotion_after: entry.emotionAfter,
       chart_image_url: entry.chartImageUrl,
+      chart_image_urls: entry.chartImageUrls,
       trade_date: entry.tradeDate,
     });
     if (error) { toast.error('Failed to save trade'); return; }
