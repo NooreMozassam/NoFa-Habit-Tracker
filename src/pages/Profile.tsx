@@ -106,6 +106,9 @@ const Profile = () => {
       toast.error('Please enter a section label');
       return;
     }
+    const newSection = { id: Date.now().toString(), label: newSectionLabel, value: newSectionValue };
+    const newSections = [...localSections, newSection];
+    setLocalSections(newSections);
     addCustomSection(newSectionLabel, newSectionValue);
     setNewSectionLabel('');
     setNewSectionValue('');
@@ -114,8 +117,11 @@ const Profile = () => {
   };
 
   const handleSave = () => {
-    // Force save all local values
-    updateProfile({ name: localName, age: localAge, bio: localBio });
+    if (debounceTimers.current) {
+      Object.values(debounceTimers.current).forEach(t => clearTimeout(t));
+      debounceTimers.current = {};
+    }
+    updateProfile({ name: localName, age: localAge, bio: localBio, customSections: localSections });
     toast.success('Profile saved!');
   };
 
