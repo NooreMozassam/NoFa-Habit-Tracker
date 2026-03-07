@@ -146,7 +146,12 @@ const Journal = () => {
                 {attachments.map((attachment, index) => (
                   <div key={index} className="relative group bg-secondary/50 rounded-lg p-2 flex items-center gap-2">
                     {isImageType(attachment.type) ? (
-                      <img src={attachment.url} alt={attachment.name} className="w-16 h-16 object-cover rounded" />
+                      <SignedImage
+                        bucket="journal-attachments"
+                        path={attachment.url}
+                        alt={attachment.name}
+                        className="w-16 h-16 object-cover rounded"
+                      />
                     ) : (
                       <div className="w-16 h-16 bg-primary/20 rounded flex items-center justify-center"><FileText className="w-6 h-6 text-primary" /></div>
                     )}
