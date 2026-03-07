@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import JournalEntryModal from '@/components/JournalEntryModal';
+import { SignedImage } from '@/components/SignedImage';
 
 // Professional gradient backgrounds for journal cards (matching notes style)
 const cardColors = [
@@ -76,8 +77,7 @@ const Journal = () => {
       const fileName = `${user.id}/${selectedDate}/${Date.now()}.${fileExt}`;
       const { error } = await supabase.storage.from('journal-attachments').upload(fileName, file);
       if (!error) {
-        const { data: urlData } = supabase.storage.from('journal-attachments').getPublicUrl(fileName);
-        newAttachments.push({ url: urlData.publicUrl, name: file.name, type: file.type });
+        newAttachments.push({ url: fileName, name: file.name, type: file.type });
       }
     }
     setAttachments(prev => [...prev, ...newAttachments]);
@@ -147,7 +147,12 @@ const Journal = () => {
                 {attachments.map((attachment, index) => (
                   <div key={index} className="relative group bg-secondary/50 rounded-lg p-2 flex items-center gap-2">
                     {isImageType(attachment.type) ? (
-                      <img src={attachment.url} alt={attachment.name} className="w-16 h-16 object-cover rounded" />
+                      <SignedImage
+                        bucket="journal-attachments"
+                        path={attachment.url}
+                        alt={attachment.name}
+                        className="w-16 h-16 object-cover rounded"
+                      />
                     ) : (
                       <div className="w-16 h-16 bg-primary/20 rounded flex items-center justify-center"><FileText className="w-6 h-6 text-primary" /></div>
                     )}

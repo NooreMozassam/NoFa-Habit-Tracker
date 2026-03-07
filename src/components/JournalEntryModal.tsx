@@ -6,6 +6,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { supabase } from '@/integrations/supabase/client';
+import { SignedImage } from '@/components/SignedImage';
+import { getSignedUrl } from '@/hooks/useSignedUrl';
 import { toast } from 'sonner';
 
 interface Attachment {
@@ -90,12 +92,8 @@ const JournalEntryModal = ({
         .upload(fileName, file);
 
       if (!error) {
-        const { data: urlData } = supabase.storage
-          .from('journal-attachments')
-          .getPublicUrl(fileName);
-
         newAttachments.push({
-          url: urlData.publicUrl,
+          url: fileName,
           name: file.name,
           type: file.type,
         });
@@ -212,8 +210,9 @@ const JournalEntryModal = ({
                         className="relative group bg-secondary/50 rounded-lg p-2 flex items-center gap-2"
                       >
                         {isImageType(attachment.type) ? (
-                          <img
-                            src={attachment.url}
+                          <SignedImage
+                            bucket="journal-attachments"
+                            path={attachment.url}
                             alt={attachment.name}
                             className="w-14 h-14 object-cover rounded"
                           />
@@ -270,11 +269,15 @@ const JournalEntryModal = ({
                     isImageType(attachment.type) ? (
                       <button
                         key={index}
-                        onClick={() => setLightboxImage(attachment.url)}
+                        onClick={async () => {
+                          const url = await getSignedUrl('journal-attachments', attachment.url);
+                          if (url) setLightboxImage(url);
+                        }}
                         className="bg-secondary/50 rounded-lg p-2 flex items-center gap-2 hover:bg-secondary transition-colors cursor-pointer"
                       >
-                        <img
-                          src={attachment.url}
+                        <SignedImage
+                          bucket="journal-attachments"
+                          path={attachment.url}
                           alt={attachment.name}
                           className="w-14 h-14 object-cover rounded"
                         />
