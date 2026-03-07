@@ -233,7 +233,7 @@ const Profile = () => {
             </Button>
           </div>
 
-          {profile.customSections.length === 0 && !showAddSection && (
+          {localSections.length === 0 && !showAddSection && (
             <div className="text-center py-6 sm:py-8 border-2 border-dashed border-border rounded-xl">
               <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">💫</div>
               <p className="text-xs sm:text-sm text-muted-foreground px-4">
@@ -243,7 +243,7 @@ const Profile = () => {
           )}
 
           <div className="space-y-3 sm:space-y-4 stagger-fade-in">
-            {profile.customSections.map((section, index) => {
+            {localSections.map((section, index) => {
               const IconComponent = sectionIcons[index % sectionIcons.length];
               return (
                 <div key={section.id} className="flex gap-2 sm:gap-3 items-start bg-secondary/30 rounded-lg sm:rounded-xl p-3 sm:p-4 group">
@@ -254,20 +254,32 @@ const Profile = () => {
                     <Input
                       placeholder="Label"
                       value={section.label}
-                      onChange={(e) => updateCustomSection(section.id, e.target.value, section.value)}
+                      onChange={(e) => {
+                        const newSections = localSections.map(s => s.id === section.id ? { ...s, label: e.target.value } : s);
+                        setLocalSections(newSections);
+                        debouncedSave('customSections', newSections);
+                      }}
                       className="font-semibold border-2 focus:border-primary transition-all text-sm sm:text-base"
                     />
                     <Input
                       placeholder="Value"
                       value={section.value}
-                      onChange={(e) => updateCustomSection(section.id, section.label, e.target.value)}
+                      onChange={(e) => {
+                        const newSections = localSections.map(s => s.id === section.id ? { ...s, value: e.target.value } : s);
+                        setLocalSections(newSections);
+                        debouncedSave('customSections', newSections);
+                      }}
                       className="border-2 focus:border-primary transition-all text-sm sm:text-base"
                     />
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => deleteCustomSection(section.id)}
+                    onClick={() => {
+                      const newSections = localSections.filter(s => s.id !== section.id);
+                      setLocalSections(newSections);
+                      deleteCustomSection(section.id);
+                    }}
                     className="text-destructive hover:bg-destructive/20 opacity-0 group-hover:opacity-100 transition-all shrink-0 w-8 h-8 sm:w-10 sm:h-10"
                   >
                     <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
