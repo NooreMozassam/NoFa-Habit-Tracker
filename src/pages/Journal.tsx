@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import JournalEntryModal from '@/components/JournalEntryModal';
+import { SignedImage } from '@/components/SignedImage';
 
 // Professional gradient backgrounds for journal cards (matching notes style)
 const cardColors = [
