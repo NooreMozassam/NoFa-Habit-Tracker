@@ -364,6 +364,39 @@ export type Database = {
         }
         Relationships: []
       }
+      trader_profiles: {
+        Row: {
+          created_at: string
+          experience_level: string | null
+          id: string
+          preferred_market: string | null
+          risk_per_trade: number | null
+          trading_style: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          experience_level?: string | null
+          id?: string
+          preferred_market?: string | null
+          risk_per_trade?: number | null
+          trading_style?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          experience_level?: string | null
+          id?: string
+          preferred_market?: string | null
+          risk_per_trade?: number | null
+          trading_style?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           checklist_id: string | null
