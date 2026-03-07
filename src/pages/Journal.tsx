@@ -76,8 +76,7 @@ const Journal = () => {
       const fileName = `${user.id}/${selectedDate}/${Date.now()}.${fileExt}`;
       const { error } = await supabase.storage.from('journal-attachments').upload(fileName, file);
       if (!error) {
-        const { data: urlData } = supabase.storage.from('journal-attachments').getPublicUrl(fileName);
-        newAttachments.push({ url: urlData.publicUrl, name: file.name, type: file.type });
+        newAttachments.push({ url: fileName, name: file.name, type: file.type });
       }
     }
     setAttachments(prev => [...prev, ...newAttachments]);

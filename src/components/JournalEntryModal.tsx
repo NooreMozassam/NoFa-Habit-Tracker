@@ -90,12 +90,8 @@ const JournalEntryModal = ({
         .upload(fileName, file);
 
       if (!error) {
-        const { data: urlData } = supabase.storage
-          .from('journal-attachments')
-          .getPublicUrl(fileName);
-
         newAttachments.push({
-          url: urlData.publicUrl,
+          url: fileName,
           name: file.name,
           type: file.type,
         });
