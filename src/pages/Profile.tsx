@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useProfile } from '@/hooks/useProfile';
@@ -30,38 +30,58 @@ const Profile = () => {
   const [localName, setLocalName] = useState('');
   const [localAge, setLocalAge] = useState('');
   const [localBio, setLocalBio] = useState('');
+  const [localSections, setLocalSections] = useState(profile.customSections);
+  const initializedRef = useRef(false);
+  const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
 
-  // Sync local state with profile when it changes
+  // Only sync from profile on initial load, not on every profile change
   useEffect(() => {
-    setLocalName(profile.name);
-    setLocalAge(profile.age);
-    setLocalBio(profile.bio);
-  }, [profile.name, profile.age, profile.bio]);
+    if (!initializedRef.current && (profile.name || profile.age || profile.bio || profile.customSections.length > 0)) {
+      setLocalName(profile.name);
+      setLocalAge(profile.age);
+      setLocalBio(profile.bio);
+      setLocalSections(profile.customSections);
+      initializedRef.current = true;
+    }
+  }, [profile]);
 
-  // Debounced save for text inputs
-  const debouncedSave = useCallback((field: 'name' | 'age' | 'bio', value: string) => {
-    const timeoutId = setTimeout(() => {
+  // Reset initialized flag when profile is first loaded (e.g. page mount)
+  useEffect(() => {
+    initializedRef.current = false;
+  }, []);
+
+  // Also sync once profile loads from DB
+  useEffect(() => {
+    if (profile.name || profile.age || profile.bio) {
+      setLocalName(profile.name);
+      setLocalAge(profile.age);
+      setLocalBio(profile.bio);
+      setLocalSections(profile.customSections);
+      initializedRef.current = true;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.name, profile.age, profile.bio, profile.customSections.length]);
+
+  const debouncedSave = useCallback((field: string, value: unknown) => {
+    if (debounceTimers.current[field]) clearTimeout(debounceTimers.current[field]);
+    debounceTimers.current[field] = setTimeout(() => {
       updateProfile({ [field]: value });
-    }, 500);
-    return () => clearTimeout(timeoutId);
+    }, 800);
   }, [updateProfile]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setLocalName(value);
-    debouncedSave('name', value);
+    setLocalName(e.target.value);
+    debouncedSave('name', e.target.value);
   };
 
   const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setLocalAge(value);
-    debouncedSave('age', value);
+    setLocalAge(e.target.value);
+    debouncedSave('age', e.target.value);
   };
 
   const handleBioChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
-    setLocalBio(value);
-    debouncedSave('bio', value);
+    setLocalBio(e.target.value);
+    debouncedSave('bio', e.target.value);
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
