@@ -195,7 +195,7 @@ export function TradeHistory() {
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Result</th>
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden md:table-cell">Emotion</th>
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Mistake</th>
-                </tr>
+                  <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Chart</th>
               </thead>
               <tbody>
                 {filtered.map((entry, i) => (
