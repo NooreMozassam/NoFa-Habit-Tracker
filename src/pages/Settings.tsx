@@ -12,7 +12,7 @@ import {
 } from '@/types/interfaceSettings';
 import {
   Settings as SettingsIcon, Palette, Image, Check, Sparkles,
-  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit
+  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit, RotateCcw
 } from 'lucide-react';
 import { toast } from 'sonner';
 
