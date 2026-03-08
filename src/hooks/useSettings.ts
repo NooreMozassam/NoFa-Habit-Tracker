@@ -187,6 +187,16 @@ function applyTheme(settings: AppSettings) {
 
   const wp = settings.wallpaper;
 
+  // Animated wallpapers are handled by React components, just clear body styles
+  if (wp.startsWith('anim-')) {
+    // Dispatch event for React to pick up
+    window.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { wallpaper: wp } }));
+    return;
+  }
+
+  // Dispatch event to clear animated wallpapers
+  window.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { wallpaper: wp } }));
+
   if (wp === 'custom' && settings.customWallpaperUrl) {
     document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${settings.customWallpaperUrl})`;
     document.body.style.backgroundSize = 'cover';
