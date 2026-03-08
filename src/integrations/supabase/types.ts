@@ -468,6 +468,39 @@ export type Database = {
           },
         ]
       }
+      user_interface_settings: {
+        Row: {
+          animation_level: string
+          created_at: string
+          dashboard_layout: string
+          id: string
+          interface_style: string
+          theme_mode: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          animation_level?: string
+          created_at?: string
+          dashboard_layout?: string
+          id?: string
+          interface_style?: string
+          theme_mode?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          animation_level?: string
+          created_at?: string
+          dashboard_layout?: string
+          id?: string
+          interface_style?: string
+          theme_mode?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
