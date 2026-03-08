@@ -145,7 +145,7 @@ const Goals = () => {
 
   if (mode === 'trader') {
     return (
-      <div className="min-h-screen bg-background pb-24">
+      <div className="min-h-screen pb-24">
         <main className="container mx-auto px-4 py-8 page-enter">
           <TraderGoals />
         </main>
@@ -155,7 +155,7 @@ const Goals = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen pb-24">
       {/* Header */}
       <div className="bg-gradient-to-br from-primary/20 via-background to-background p-6 pt-12">
         <div className="flex items-center justify-between mb-6">
