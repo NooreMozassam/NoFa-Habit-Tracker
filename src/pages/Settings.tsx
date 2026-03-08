@@ -1,7 +1,8 @@
+import { useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
-import { useSettings, ThemeMode, AccentColor, WallpaperOption } from '@/hooks/useSettings';
-import { Settings as SettingsIcon, Sun, Moon, Monitor, Palette, Image, Check, Sparkles } from 'lucide-react';
+import { useSettings, ThemeMode, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
+import { Settings as SettingsIcon, Sun, Moon, Monitor, Palette, Image, Check, Sparkles, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 const themeModes: { value: ThemeMode; label: string; icon: typeof Sun; description: string }[] = [
@@ -21,18 +22,29 @@ const accentOptions: { value: AccentColor; label: string; hsl: string }[] = [
   { value: 'amber', label: 'Gold', hsl: '45 93% 47%' },
 ];
 
-const wallpaperOptions: { value: WallpaperOption; label: string; preview: string }[] = [
-  { value: 'none', label: 'None', preview: 'bg-background' },
-  { value: 'gradient-mesh', label: 'Mesh', preview: '' },
-  { value: 'dots', label: 'Dots', preview: '' },
-  { value: 'grid', label: 'Grid', preview: '' },
-  { value: 'waves', label: 'Waves', preview: '' },
-  { value: 'aurora', label: 'Aurora', preview: '' },
-  { value: 'starfield', label: 'Stars', preview: '' },
+const patternWallpapers: { value: WallpaperOption; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'gradient-mesh', label: 'Mesh' },
+  { value: 'dots', label: 'Dots' },
+  { value: 'grid', label: 'Grid' },
+  { value: 'waves', label: 'Waves' },
+  { value: 'aurora', label: 'Aurora' },
+  { value: 'starfield', label: 'Stars' },
+];
+
+const imageWallpapers: { value: WallpaperOption; label: string; emoji: string }[] = [
+  { value: 'motivational-dark', label: 'Motivation', emoji: '💪' },
+  { value: 'anime-warrior', label: 'Warrior', emoji: '⚔️' },
+  { value: 'anime-quotes', label: 'Anime', emoji: '🎌' },
+  { value: 'grind-silence', label: 'Grind', emoji: '🔥' },
+  { value: 'wolf-moon', label: 'Wolf', emoji: '🐺' },
+  { value: 'cyber-grid', label: 'Cyber', emoji: '💚' },
+  { value: 'night-city', label: 'Night City', emoji: '🌃' },
 ];
 
 const Settings = () => {
   const { settings, updateSettings } = useSettings();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const handleThemeChange = (mode: ThemeMode) => {
     updateSettings({ themeMode: mode });
@@ -47,6 +59,26 @@ const Settings = () => {
   const handleWallpaperChange = (wallpaper: WallpaperOption) => {
     updateSettings({ wallpaper });
     toast.success(`Wallpaper ${wallpaper === 'none' ? 'removed' : 'applied'}`);
+  };
+
+  const handleCustomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { toast.error('Max 10MB'); return; }
+    if (!file.type.startsWith('image/')) { toast.error('Images only'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = reader.result as string;
+      updateSettings({ wallpaper: 'custom', customWallpaperUrl: url });
+      toast.success('Custom wallpaper applied!');
+    };
+    reader.readAsDataURL(file);
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const removeCustomWallpaper = () => {
+    updateSettings({ wallpaper: 'none', customWallpaperUrl: undefined });
+    toast.success('Custom wallpaper removed');
   };
 
   return (
@@ -149,14 +181,14 @@ const Settings = () => {
           </div>
         </div>
 
-        {/* Wallpaper */}
+        {/* Pattern Wallpapers */}
         <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
           <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
             <Image className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Wallpaper
+            Pattern Wallpapers
           </h2>
           <div className="grid grid-cols-4 sm:grid-cols-4 gap-2 sm:gap-3">
-            {wallpaperOptions.map((wp) => {
+            {patternWallpapers.map((wp) => {
               const isActive = settings.wallpaper === wp.value;
               return (
                 <button
@@ -180,6 +212,92 @@ const Settings = () => {
               );
             })}
           </div>
+        </div>
+
+        {/* Image Wallpapers */}
+        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
+          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            Image Wallpapers
+          </h2>
+          <p className="text-xs text-muted-foreground">Motivational & aesthetic backgrounds with a transparent overlay</p>
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
+            {imageWallpapers.map((wp) => {
+              const isActive = settings.wallpaper === wp.value;
+              const imgSrc = IMAGE_WALLPAPERS[wp.value];
+              return (
+                <button
+                  key={wp.value}
+                  onClick={() => handleWallpaperChange(wp.value)}
+                  className={`relative flex flex-col items-center gap-1.5 p-1.5 sm:p-2 rounded-xl border-2 transition-all duration-300 ${
+                    isActive
+                      ? 'border-primary shadow-lg'
+                      : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                  }`}
+                  style={isActive ? { boxShadow: `0 0 15px hsl(var(--primary) / 0.3)` } : undefined}
+                >
+                  {isActive && (
+                    <div className="absolute top-1 right-1 z-10 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                    </div>
+                  )}
+                  <div className="w-full aspect-[3/4] rounded-lg overflow-hidden">
+                    <img src={imgSrc} alt={wp.label} className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">{wp.emoji} {wp.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Custom Wallpaper Upload */}
+        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
+          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+            <Upload className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            Custom Wallpaper
+          </h2>
+          <p className="text-xs text-muted-foreground">Upload your own image (PNG, JPG, WEBP · max 10MB)</p>
+
+          {settings.wallpaper === 'custom' && settings.customWallpaperUrl ? (
+            <div className="space-y-3">
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-border">
+                <img src={settings.customWallpaperUrl} alt="Custom wallpaper" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-background/60" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <p className="text-foreground text-sm font-semibold">Current Wallpaper Preview</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <label className="flex-1 cursor-pointer">
+                  <div className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-colors bg-secondary/20">
+                    <Upload className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground font-medium">Change Image</span>
+                  </div>
+                  <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
+                </label>
+                <button
+                  onClick={removeCustomWallpaper}
+                  className="flex items-center justify-center gap-2 px-4 rounded-xl border-2 border-destructive/30 hover:border-destructive/60 hover:bg-destructive/10 transition-colors"
+                >
+                  <X className="w-4 h-4 text-destructive" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label className="cursor-pointer block">
+              <div className="flex flex-col items-center justify-center gap-3 p-6 sm:p-8 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-all duration-300 bg-secondary/10 hover:bg-secondary/20">
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Upload className="w-6 h-6 text-primary" />
+                </div>
+                <div className="text-center">
+                  <p className="text-sm font-semibold text-foreground">Drop or tap to upload</p>
+                  <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WEBP · Max 10MB</p>
+                </div>
+              </div>
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
+            </label>
+          )}
         </div>
 
         {/* App Info */}
