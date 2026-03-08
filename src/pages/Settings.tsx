@@ -395,7 +395,52 @@ const Settings = () => {
                 </div>
               </div>
 
-              {/* Image Wallpapers */}
+              {/* Animated Wallpapers */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-primary" />
+                  Animated Backgrounds
+                </h2>
+                <p className="text-xs text-muted-foreground">Living wallpapers with smooth animations</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {animatedWallpapers.map((wp) => {
+                    const isActive = appSettings.wallpaper === wp.value;
+                    return (
+                      <button
+                        key={wp.value}
+                        onClick={() => {
+                          updateAppSettings({ wallpaper: wp.value });
+                          toast.success(`${wp.label} wallpaper activated!`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40 hover:bg-secondary/50'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 15px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center z-10">
+                            <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                          </div>
+                        )}
+                        <div className="w-full aspect-[4/3] rounded-lg overflow-hidden relative" style={{
+                          background: `linear-gradient(135deg, ${wp.colors[0]}, ${wp.colors[1]}, ${wp.colors[2]})`,
+                        }}>
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <span className="text-2xl">{wp.emoji}</span>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] sm:text-xs font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {wp.label}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground leading-tight">{wp.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
                 <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" />
