@@ -91,7 +91,7 @@ const Journal = () => {
 
   if (mode === 'trader') {
     return (
-      <div className="min-h-screen bg-background pb-24">
+      <div className="min-h-screen pb-24">
         <Header />
         <main className="container mx-auto px-4 py-8 page-enter">
           <TraderJournal />
@@ -102,7 +102,7 @@ const Journal = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen pb-24">
       <Header />
       
       <main className="container mx-auto px-4 py-8 space-y-8 page-enter">
