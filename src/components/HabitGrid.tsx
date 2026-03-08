@@ -4,14 +4,14 @@ import { HabitCheckbox } from './HabitCheckbox';
 import { ProgressRing } from './ProgressRing';
 import { EditHabitDialog } from './EditHabitDialog';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
-import { Trash2, Check, X, Pencil, GripVertical, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Trash2, Check, X, Pencil, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isToday, parseISO, isBefore, startOfDay } from 'date-fns';
 import { toast } from 'sonner';
 
 // App starts from January 1, 2026
 const APP_START_DATE = new Date('2026-01-01');
-const HABITS_PER_PAGE = 6;
+
 
 interface HabitGridProps {
   habits: Habit[];
@@ -40,15 +40,6 @@ export function HabitGrid({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingHabitId, setDeletingHabitId] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  const totalPages = Math.max(1, Math.ceil(habits.length / HABITS_PER_PAGE));
-  const paginatedHabits = habits.slice(currentPage * HABITS_PER_PAGE, (currentPage + 1) * HABITS_PER_PAGE);
-
-  // Reset page if out of bounds (e.g. after deleting)
-  if (currentPage >= totalPages && currentPage > 0) {
-    setCurrentPage(totalPages - 1);
-  }
 
   const isTodayDate = (dateStr: string) => isToday(parseISO(dateStr));
   const isBeforeAppStart = (dateStr: string) => isBefore(parseISO(dateStr), APP_START_DATE);
@@ -78,8 +69,7 @@ export function HabitGrid({
     }
   };
 
-  // Drag and drop handlers (work on full habits array indices)
-  const getGlobalIndex = (localIndex: number) => currentPage * HABITS_PER_PAGE + localIndex;
+  // Drag and drop handlers
 
   const handleDragStart = (e: React.DragEvent, localIndex: number) => {
     setDraggedIndex(localIndex);
@@ -105,12 +95,10 @@ export function HabitGrid({
       return;
     }
 
-    const globalDragIndex = getGlobalIndex(draggedIndex);
-    const globalDropIndex = getGlobalIndex(dropLocalIndex);
-
     const newHabits = [...habits];
-    const [draggedHabit] = newHabits.splice(globalDragIndex, 1);
-    newHabits.splice(globalDropIndex, 0, draggedHabit);
+    const [draggedHabit] = newHabits.splice(draggedIndex, 1);
+    newHabits.splice(dropLocalIndex, 0, draggedHabit);
+
     onReorderHabits(newHabits);
     
     setDraggedIndex(null);
@@ -162,9 +150,9 @@ export function HabitGrid({
               ))}
             </div>
 
-            {/* Habit Rows (paginated) */}
+            {/* Habit Rows */}
             <div className="stagger-fade-in">
-              {paginatedHabits.map((habit, localIndex) => (
+              {habits.map((habit, localIndex) => (
                 <div 
                   key={habit.id}
                   draggable
@@ -175,7 +163,7 @@ export function HabitGrid({
                   onDragEnd={handleDragEnd}
                   className={cn(
                     "grid grid-cols-[minmax(140px,1fr)_repeat(7,minmax(44px,60px))] sm:grid-cols-[minmax(180px,1fr)_repeat(7,minmax(50px,70px))] md:grid-cols-[minmax(220px,1fr)_repeat(7,minmax(60px,80px))] gap-0 group hover:bg-secondary/40 transition-all duration-300 cursor-grab active:cursor-grabbing",
-                    localIndex !== paginatedHabits.length - 1 && "border-b border-border",
+                    localIndex !== habits.length - 1 && "border-b border-border",
                     draggedIndex === localIndex && "opacity-50 scale-[0.98]",
                     dragOverIndex === localIndex && "bg-primary/10 border-t-2 border-primary"
                   )}
@@ -294,56 +282,6 @@ export function HabitGrid({
           </div>
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-t border-border bg-secondary/20">
-            <button
-              onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
-              disabled={currentPage === 0}
-              className={cn(
-                "flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-300",
-                currentPage === 0
-                  ? "text-muted-foreground/40 cursor-not-allowed"
-                  : "text-primary hover:bg-primary/10"
-              )}
-            >
-              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              Prev
-            </button>
-
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalPages }, (_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentPage(i)}
-                  className={cn(
-                    "w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300",
-                    currentPage === i
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                  )}
-                  style={currentPage === i ? { boxShadow: '0 0 10px hsl(var(--primary) / 0.3)' } : undefined}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
-              disabled={currentPage === totalPages - 1}
-              className={cn(
-                "flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-300",
-                currentPage === totalPages - 1
-                  ? "text-muted-foreground/40 cursor-not-allowed"
-                  : "text-primary hover:bg-primary/10"
-              )}
-            >
-              Next
-              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </button>
-          </div>
-        )}
 
         {/* Empty State */}
         {habits.length === 0 && (
