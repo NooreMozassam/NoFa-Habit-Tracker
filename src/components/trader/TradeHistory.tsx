@@ -229,9 +229,21 @@ export function TradeHistory() {
                     </td>
                     <td className="p-3">
                       {images.length > 0 ? (
-                        <button onClick={() => { setViewImages(images); setViewIndex(0); }} className="flex items-center gap-1 text-primary hover:opacity-70">
-                          <Image className="w-4 h-4" />
-                          <span className="text-xs">{images.length}</span>
+                        <button onClick={() => { setViewImages(images); setViewIndex(0); }} className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
+                          <div className="flex -space-x-2">
+                            {images.slice(0, 3).map((img, idx) => (
+                              <img
+                                key={idx}
+                                src={img}
+                                alt={`Chart ${idx + 1}`}
+                                className="w-8 h-8 sm:w-10 sm:h-10 rounded-md object-cover border-2 border-card"
+                                loading="lazy"
+                              />
+                            ))}
+                          </div>
+                          {images.length > 3 && (
+                            <span className="text-[10px] text-muted-foreground font-semibold">+{images.length - 3}</span>
+                          )}
                         </button>
                       ) : (
                         <span className="text-muted-foreground text-xs">—</span>
