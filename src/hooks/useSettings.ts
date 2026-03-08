@@ -151,17 +151,8 @@ const darkThemeBase: Record<string, string> = {
 function applyTheme(settings: AppSettings) {
   const root = document.documentElement;
 
-  let isDark = settings.themeMode === 'dark';
-  if (settings.themeMode === 'system') {
-    isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
-  const base = isDark ? darkThemeBase : lightThemeBase;
+  // Only apply accent colors — base theme colors are handled by useInterfaceSettings
   const accent = accentColors[settings.accentColor];
-
-  Object.entries(base).forEach(([prop, val]) => {
-    root.style.setProperty(prop, val);
-  });
 
   root.style.setProperty('--primary', accent.primary);
   root.style.setProperty('--accent', accent.accent);
@@ -182,24 +173,32 @@ function applyTheme(settings: AppSettings) {
   document.body.style.backgroundAttachment = '';
   document.body.style.backgroundRepeat = '';
 
+  // Determine if dark for wallpaper overlay — read from interface settings
+  let isDark = true;
+  try {
+    const uiStored = localStorage.getItem('interface-settings');
+    if (uiStored) {
+      const ui = JSON.parse(uiStored);
+      if (ui.theme_mode === 'light') isDark = false;
+      else if (ui.theme_mode === 'system') isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+  } catch {}
+
   const wp = settings.wallpaper;
 
   if (wp === 'custom' && settings.customWallpaperUrl) {
-    // Custom uploaded wallpaper
     document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${settings.customWallpaperUrl})`;
     document.body.style.backgroundSize = 'cover';
     document.body.style.backgroundPosition = 'center';
     document.body.style.backgroundAttachment = 'fixed';
     document.body.style.backgroundRepeat = 'no-repeat';
   } else if (IMAGE_WALLPAPERS[wp]) {
-    // Preset image wallpaper with overlay
     document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${IMAGE_WALLPAPERS[wp]})`;
     document.body.style.backgroundSize = 'cover';
     document.body.style.backgroundPosition = 'center';
     document.body.style.backgroundAttachment = 'fixed';
     document.body.style.backgroundRepeat = 'no-repeat';
   } else if (wp !== 'none') {
-    // CSS-based wallpaper
     document.body.classList.add(`wallpaper-${wp}`);
   }
 }

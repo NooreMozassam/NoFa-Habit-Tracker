@@ -1,16 +1,21 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
-import { useSettings, ThemeMode, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
-import { InterfaceSettingsSection } from '@/components/InterfaceSettingsSection';
-import { Settings as SettingsIcon, Sun, Moon, Monitor, Palette, Image, Check, Sparkles, Upload, X, Layers } from 'lucide-react';
+import { useSettings, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
+import { useInterfaceSettings } from '@/hooks/useInterfaceSettings';
+import {
+  InterfaceStyle,
+  AnimationLevel,
+  DashboardLayout,
+  InterfaceTheme,
+} from '@/types/interfaceSettings';
+import {
+  Settings as SettingsIcon, Palette, Image, Check, Sparkles,
+  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye
+} from 'lucide-react';
 import { toast } from 'sonner';
 
-const themeModes: { value: ThemeMode; label: string; icon: typeof Sun; description: string }[] = [
-  { value: 'light', label: 'Light', icon: Sun, description: 'Bright & clean' },
-  { value: 'dark', label: 'Dark', icon: Moon, description: 'Easy on the eyes' },
-  { value: 'system', label: 'System', icon: Monitor, description: 'Match your device' },
-];
+type SettingsTab = 'appearance' | 'interface' | 'wallpaper';
 
 const accentOptions: { value: AccentColor; label: string; hsl: string }[] = [
   { value: 'green', label: 'Emerald', hsl: '142 71% 45%' },
@@ -21,6 +26,36 @@ const accentOptions: { value: AccentColor; label: string; hsl: string }[] = [
   { value: 'red', label: 'Ruby', hsl: '0 84% 60%' },
   { value: 'cyan', label: 'Aqua', hsl: '185 70% 50%' },
   { value: 'amber', label: 'Gold', hsl: '45 93% 47%' },
+];
+
+const interfaceStyles: { value: InterfaceStyle; label: string; emoji: string; desc: string }[] = [
+  { value: 'glass', label: 'Glass', emoji: '🪟', desc: 'Frosted glass cards' },
+  { value: 'minimal', label: 'Minimal', emoji: '✏️', desc: 'Clean & productive' },
+  { value: 'gamified', label: 'Gamified', emoji: '🎮', desc: 'XP bars & badges' },
+  { value: 'analytics', label: 'Analytics', emoji: '📊', desc: 'Data-heavy view' },
+  { value: 'futuristic', label: 'Futuristic', emoji: '🚀', desc: 'Glowing gradients' },
+];
+
+const animationLevels: { value: AnimationLevel; label: string; desc: string }[] = [
+  { value: 'off', label: 'Off', desc: 'None' },
+  { value: 'minimal', label: 'Minimal', desc: 'Subtle' },
+  { value: 'smooth', label: 'Smooth', desc: 'Balanced' },
+  { value: 'high', label: 'High', desc: 'Full motion' },
+];
+
+const dashboardLayouts: { value: DashboardLayout; label: string; emoji: string }[] = [
+  { value: 'cards', label: 'Cards', emoji: '🃏' },
+  { value: 'analytics', label: 'Analytics', emoji: '📈' },
+  { value: 'compact', label: 'Compact', emoji: '📋' },
+  { value: 'focus', label: 'Focus', emoji: '🎯' },
+];
+
+const themeOptions: { value: InterfaceTheme; label: string; color: string; icon: typeof Moon }[] = [
+  { value: 'dark', label: 'Dark', color: '220 20% 13%', icon: Moon },
+  { value: 'light', label: 'Light', color: '0 0% 95%', icon: Sun },
+  { value: 'system', label: 'System', color: '220 15% 50%', icon: Monitor },
+  { value: 'neon', label: 'Neon', color: '280 100% 60%', icon: Zap },
+  { value: 'midnight', label: 'Midnight', color: '230 60% 30%', icon: Moon },
 ];
 
 const patternWallpapers: { value: WallpaperOption; label: string }[] = [
@@ -43,24 +78,17 @@ const imageWallpapers: { value: WallpaperOption; label: string; emoji: string }[
   { value: 'night-city', label: 'Night City', emoji: '🌃' },
 ];
 
+const tabs: { value: SettingsTab; label: string; icon: typeof Palette }[] = [
+  { value: 'appearance', label: 'Theme', icon: Palette },
+  { value: 'interface', label: 'Interface', icon: Layers },
+  { value: 'wallpaper', label: 'Wallpaper', icon: Image },
+];
+
 const Settings = () => {
-  const { settings, updateSettings } = useSettings();
+  const { settings: appSettings, updateSettings: updateAppSettings } = useSettings();
+  const { settings: uiSettings, updateSettings: updateUISettings } = useInterfaceSettings();
+  const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const handleThemeChange = (mode: ThemeMode) => {
-    updateSettings({ themeMode: mode });
-    toast.success(`Theme set to ${mode}`);
-  };
-
-  const handleAccentChange = (color: AccentColor) => {
-    updateSettings({ accentColor: color });
-    toast.success(`Accent color updated`);
-  };
-
-  const handleWallpaperChange = (wallpaper: WallpaperOption) => {
-    updateSettings({ wallpaper });
-    toast.success(`Wallpaper ${wallpaper === 'none' ? 'removed' : 'applied'}`);
-  };
 
   const handleCustomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -69,250 +97,384 @@ const Settings = () => {
     if (!file.type.startsWith('image/')) { toast.error('Images only'); return; }
     const reader = new FileReader();
     reader.onload = () => {
-      const url = reader.result as string;
-      updateSettings({ wallpaper: 'custom', customWallpaperUrl: url });
+      updateAppSettings({ wallpaper: 'custom', customWallpaperUrl: reader.result as string });
       toast.success('Custom wallpaper applied!');
     };
     reader.readAsDataURL(file);
     if (fileRef.current) fileRef.current.value = '';
   };
 
-  const removeCustomWallpaper = () => {
-    updateSettings({ wallpaper: 'none', customWallpaperUrl: undefined });
-    toast.success('Custom wallpaper removed');
-  };
-
   return (
     <div className="min-h-screen pb-24">
       <Header />
 
-      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 space-y-4 sm:space-y-6 md:space-y-8 max-w-2xl page-enter">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 max-w-2xl page-enter">
         {/* Page Header */}
-        <div className="text-center space-y-1 sm:space-y-2">
+        <div className="text-center space-y-1 sm:space-y-2 mb-5 sm:mb-6">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/15 mb-2">
             <SettingsIcon className="w-7 h-7 text-primary" />
           </div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">Settings</h1>
-          <p className="text-muted-foreground text-sm sm:text-base md:text-lg">Customize your experience ⚙️</p>
+          <p className="text-muted-foreground text-sm sm:text-base">Customize your experience ⚙️</p>
         </div>
 
-        {/* Theme Mode */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Theme Mode
-          </h2>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {themeModes.map((mode) => {
-              const isActive = settings.themeMode === mode.value;
-              return (
-                <button
-                  key={mode.value}
-                  onClick={() => handleThemeChange(mode.value)}
-                  className={`relative flex flex-col items-center gap-2 p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
-                    isActive
-                      ? 'border-primary bg-primary/10 shadow-lg'
-                      : 'border-border bg-secondary/30 hover:border-muted-foreground/40 hover:bg-secondary/50'
-                  }`}
-                  style={isActive ? { boxShadow: `0 0 20px hsl(var(--primary) / 0.3)` } : undefined}
-                >
-                  {isActive && (
-                    <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                      <Check className="w-3 h-3 text-primary-foreground" />
-                    </div>
-                  )}
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${
-                    isActive ? 'bg-primary/20' : 'bg-muted'
-                  }`}>
-                    <mode.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
-                  </div>
-                  <span className={`text-xs sm:text-sm font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
-                    {mode.label}
-                  </span>
-                  <span className="text-[10px] sm:text-xs text-muted-foreground">{mode.description}</span>
-                </button>
-              );
-            })}
-          </div>
+        {/* Tab Navigation */}
+        <div className="flex gap-1.5 p-1 bg-secondary/40 rounded-xl mb-5 sm:mb-6">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.value;
+            return (
+              <button
+                key={tab.value}
+                onClick={() => setActiveTab(tab.value)}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+                }`}
+              >
+                <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Accent Color */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Palette className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Accent Color
-          </h2>
-          <div className="grid grid-cols-4 gap-2 sm:gap-3">
-            {accentOptions.map((color) => {
-              const isActive = settings.accentColor === color.value;
-              return (
-                <button
-                  key={color.value}
-                  onClick={() => handleAccentChange(color.value)}
-                  className={`relative flex flex-col items-center gap-2 p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
-                    isActive
-                      ? 'border-primary shadow-lg'
-                      : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
-                  }`}
-                  style={isActive ? { 
-                    borderColor: `hsl(${color.hsl})`,
-                    boxShadow: `0 0 20px hsl(${color.hsl} / 0.3)`,
-                    background: `hsl(${color.hsl} / 0.08)`,
-                  } : undefined}
-                >
-                  {isActive && (
-                    <div 
-                      className="absolute top-1 right-1 w-4 h-4 rounded-full flex items-center justify-center"
-                      style={{ background: `hsl(${color.hsl})` }}
-                    >
-                      <Check className="w-2.5 h-2.5 text-white" />
-                    </div>
-                  )}
-                  <div
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-full transition-transform duration-300 hover:scale-110"
-                    style={{
-                      background: `hsl(${color.hsl})`,
-                      boxShadow: `0 0 15px hsl(${color.hsl} / 0.4)`,
-                    }}
-                  />
-                  <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">{color.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Pattern Wallpapers */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Image className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Pattern Wallpapers
-          </h2>
-          <div className="grid grid-cols-4 sm:grid-cols-4 gap-2 sm:gap-3">
-            {patternWallpapers.map((wp) => {
-              const isActive = settings.wallpaper === wp.value;
-              return (
-                <button
-                  key={wp.value}
-                  onClick={() => handleWallpaperChange(wp.value)}
-                  className={`relative flex flex-col items-center gap-1.5 p-2 sm:p-3 rounded-xl border-2 transition-all duration-300 ${
-                    isActive
-                      ? 'border-primary bg-primary/10 shadow-lg'
-                      : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
-                  }`}
-                  style={isActive ? { boxShadow: `0 0 15px hsl(var(--primary) / 0.3)` } : undefined}
-                >
-                  {isActive && (
-                    <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                      <Check className="w-2.5 h-2.5 text-primary-foreground" />
-                    </div>
-                  )}
-                  <WallpaperPreview type={wp.value} />
-                  <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">{wp.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Image Wallpapers */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Image Wallpapers
-          </h2>
-          <p className="text-xs text-muted-foreground">Motivational & aesthetic backgrounds with a transparent overlay</p>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
-            {imageWallpapers.map((wp) => {
-              const isActive = settings.wallpaper === wp.value;
-              const imgSrc = IMAGE_WALLPAPERS[wp.value];
-              return (
-                <button
-                  key={wp.value}
-                  onClick={() => handleWallpaperChange(wp.value)}
-                  className={`relative flex flex-col items-center gap-1.5 p-1.5 sm:p-2 rounded-xl border-2 transition-all duration-300 ${
-                    isActive
-                      ? 'border-primary shadow-lg'
-                      : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
-                  }`}
-                  style={isActive ? { boxShadow: `0 0 15px hsl(var(--primary) / 0.3)` } : undefined}
-                >
-                  {isActive && (
-                    <div className="absolute top-1 right-1 z-10 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                      <Check className="w-2.5 h-2.5 text-primary-foreground" />
-                    </div>
-                  )}
-                  <div className="w-full aspect-[3/4] rounded-lg overflow-hidden">
-                    <img src={imgSrc} alt={wp.label} className="w-full h-full object-cover" loading="lazy" />
-                  </div>
-                  <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">{wp.emoji} {wp.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Custom Wallpaper Upload */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Upload className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            Custom Wallpaper
-          </h2>
-          <p className="text-xs text-muted-foreground">Upload your own image (PNG, JPG, WEBP · max 10MB)</p>
-
-          {settings.wallpaper === 'custom' && settings.customWallpaperUrl ? (
-            <div className="space-y-3">
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-border">
-                <img src={settings.customWallpaperUrl} alt="Custom wallpaper" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-background/60" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <p className="text-foreground text-sm font-semibold">Current Wallpaper Preview</p>
+        {/* Tab Content */}
+        <div className="space-y-4 sm:space-y-5">
+          {activeTab === 'appearance' && (
+            <>
+              {/* Theme Mode */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Moon className="w-4 h-4 text-primary" />
+                  Theme
+                </h2>
+                <div className="grid grid-cols-5 gap-2">
+                  {themeOptions.map((theme) => {
+                    const isActive = uiSettings.theme_mode === theme.value;
+                    return (
+                      <button
+                        key={theme.value}
+                        onClick={() => {
+                          updateUISettings({ theme_mode: theme.value });
+                          toast.success(`Theme: ${theme.label}`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2 sm:p-3 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 15px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                          </div>
+                        )}
+                        <div
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-border"
+                          style={{ background: `hsl(${theme.color})` }}
+                        />
+                        <span className={`text-[10px] sm:text-xs font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {theme.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <div className="flex gap-2">
-                <label className="flex-1 cursor-pointer">
-                  <div className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-colors bg-secondary/20">
-                    <Upload className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground font-medium">Change Image</span>
+
+              {/* Accent Color */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-primary" />
+                  Accent Color
+                </h2>
+                <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                  {accentOptions.map((color) => {
+                    const isActive = appSettings.accentColor === color.value;
+                    return (
+                      <button
+                        key={color.value}
+                        onClick={() => {
+                          updateAppSettings({ accentColor: color.value });
+                          toast.success('Accent color updated');
+                        }}
+                        className={`relative flex flex-col items-center gap-2 p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? {
+                          borderColor: `hsl(${color.hsl})`,
+                          boxShadow: `0 0 20px hsl(${color.hsl} / 0.3)`,
+                          background: `hsl(${color.hsl} / 0.08)`,
+                        } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-4 h-4 rounded-full flex items-center justify-center"
+                            style={{ background: `hsl(${color.hsl})` }}>
+                            <Check className="w-2.5 h-2.5 text-white" />
+                          </div>
+                        )}
+                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-transform duration-300 hover:scale-110"
+                          style={{ background: `hsl(${color.hsl})`, boxShadow: `0 0 12px hsl(${color.hsl} / 0.4)` }} />
+                        <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">{color.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'interface' && (
+            <>
+              {/* Interface Style */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-primary" />
+                  UI Style
+                </h2>
+                <p className="text-xs text-muted-foreground">Choose how your app looks and feels</p>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {interfaceStyles.map((style) => {
+                    const isActive = uiSettings.interface_style === style.value;
+                    return (
+                      <button
+                        key={style.value}
+                        onClick={() => {
+                          updateUISettings({ interface_style: style.value });
+                          toast.success(`Style: ${style.label}`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40 hover:bg-secondary/50'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 15px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                          </div>
+                        )}
+                        <span className="text-xl sm:text-2xl">{style.emoji}</span>
+                        <span className={`text-[10px] sm:text-xs font-semibold leading-tight ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {style.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Animation Level */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-primary" />
+                  Animations
+                </h2>
+                <div className="grid grid-cols-4 gap-2">
+                  {animationLevels.map((level) => {
+                    const isActive = uiSettings.animation_level === level.value;
+                    return (
+                      <button
+                        key={level.value}
+                        onClick={() => {
+                          updateUISettings({ animation_level: level.value });
+                          toast.success(`Animations: ${level.label}`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 12px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2 h-2 text-primary-foreground" />
+                          </div>
+                        )}
+                        <span className={`text-xs font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {level.label}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground">{level.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Dashboard Layout */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <LayoutGrid className="w-4 h-4 text-primary" />
+                  Dashboard Layout
+                </h2>
+                <div className="grid grid-cols-4 gap-2">
+                  {dashboardLayouts.map((layout) => {
+                    const isActive = uiSettings.dashboard_layout === layout.value;
+                    return (
+                      <button
+                        key={layout.value}
+                        onClick={() => {
+                          updateUISettings({ dashboard_layout: layout.value });
+                          toast.success(`Layout: ${layout.label}`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 12px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2 h-2 text-primary-foreground" />
+                          </div>
+                        )}
+                        <span className="text-lg">{layout.emoji}</span>
+                        <span className={`text-[10px] sm:text-xs font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {layout.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'wallpaper' && (
+            <>
+              {/* Pattern Wallpapers */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Image className="w-4 h-4 text-primary" />
+                  Patterns
+                </h2>
+                <div className="grid grid-cols-4 gap-2">
+                  {patternWallpapers.map((wp) => {
+                    const isActive = appSettings.wallpaper === wp.value;
+                    return (
+                      <button
+                        key={wp.value}
+                        onClick={() => {
+                          updateAppSettings({ wallpaper: wp.value });
+                          toast.success(wp.value === 'none' ? 'Wallpaper removed' : 'Wallpaper applied');
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 12px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2 h-2 text-primary-foreground" />
+                          </div>
+                        )}
+                        <WallpaperPreview type={wp.value} />
+                        <span className="text-[10px] font-medium text-muted-foreground">{wp.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Image Wallpapers */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  Image Backgrounds
+                </h2>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {imageWallpapers.map((wp) => {
+                    const isActive = appSettings.wallpaper === wp.value;
+                    const imgSrc = IMAGE_WALLPAPERS[wp.value];
+                    return (
+                      <button
+                        key={wp.value}
+                        onClick={() => {
+                          updateAppSettings({ wallpaper: wp.value });
+                          toast.success('Wallpaper applied');
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 12px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 z-10 w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-2 h-2 text-primary-foreground" />
+                          </div>
+                        )}
+                        <div className="w-full aspect-[3/4] rounded-lg overflow-hidden">
+                          <img src={imgSrc} alt={wp.label} className="w-full h-full object-cover" loading="lazy" />
+                        </div>
+                        <span className="text-[10px] font-medium text-muted-foreground">{wp.emoji} {wp.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Custom Upload */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Upload className="w-4 h-4 text-primary" />
+                  Custom Upload
+                </h2>
+                {appSettings.wallpaper === 'custom' && appSettings.customWallpaperUrl ? (
+                  <div className="space-y-3">
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-border">
+                      <img src={appSettings.customWallpaperUrl} alt="Custom" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-background/60" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <p className="text-foreground text-sm font-semibold">Current Wallpaper</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <label className="flex-1 cursor-pointer">
+                        <div className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-colors bg-secondary/20">
+                          <Upload className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground font-medium">Change</span>
+                        </div>
+                        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
+                      </label>
+                      <button
+                        onClick={() => {
+                          updateAppSettings({ wallpaper: 'none', customWallpaperUrl: undefined });
+                          toast.success('Wallpaper removed');
+                        }}
+                        className="flex items-center justify-center gap-2 px-4 rounded-xl border-2 border-destructive/30 hover:border-destructive/60 hover:bg-destructive/10 transition-colors"
+                      >
+                        <X className="w-4 h-4 text-destructive" />
+                      </button>
+                    </div>
                   </div>
-                  <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
-                </label>
-                <button
-                  onClick={removeCustomWallpaper}
-                  className="flex items-center justify-center gap-2 px-4 rounded-xl border-2 border-destructive/30 hover:border-destructive/60 hover:bg-destructive/10 transition-colors"
-                >
-                  <X className="w-4 h-4 text-destructive" />
-                </button>
+                ) : (
+                  <label className="cursor-pointer block">
+                    <div className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-all bg-secondary/10 hover:bg-secondary/20">
+                      <Upload className="w-5 h-5 text-primary" />
+                      <p className="text-xs font-semibold text-foreground">Tap to upload</p>
+                      <p className="text-[10px] text-muted-foreground">PNG, JPG, WEBP · Max 10MB</p>
+                    </div>
+                    <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
+                  </label>
+                )}
               </div>
-            </div>
-          ) : (
-            <label className="cursor-pointer block">
-              <div className="flex flex-col items-center justify-center gap-3 p-6 sm:p-8 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-all duration-300 bg-secondary/10 hover:bg-secondary/20">
-                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-                  <Upload className="w-6 h-6 text-primary" />
-                </div>
-                <div className="text-center">
-                  <p className="text-sm font-semibold text-foreground">Drop or tap to upload</p>
-                  <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WEBP · Max 10MB</p>
-                </div>
-              </div>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleCustomUpload} />
-            </label>
+            </>
           )}
         </div>
 
-        {/* Interface Customization */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 px-1">
-            <Layers className="w-5 h-5 text-primary" />
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Interface</h2>
-          </div>
-          <p className="text-xs sm:text-sm text-muted-foreground px-1">Customize UI style, animations, layout & theme</p>
-        </div>
-        <InterfaceSettingsSection />
-
         {/* App Info */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 card-hover shadow-xl">
+        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 card-hover shadow-xl mt-5 sm:mt-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-primary" />
@@ -331,15 +493,15 @@ const Settings = () => {
 };
 
 function WallpaperPreview({ type }: { type: WallpaperOption }) {
-  const base = "w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden";
+  const base = "w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden";
 
   switch (type) {
     case 'none':
       return <div className={`${base} bg-background border border-border flex items-center justify-center`}>
-        <span className="text-muted-foreground text-lg">∅</span>
+        <span className="text-muted-foreground text-sm">∅</span>
       </div>;
     case 'gradient-mesh':
-      return <div className={`${base}`} style={{
+      return <div className={base} style={{
         background: 'linear-gradient(135deg, hsl(var(--primary) / 0.3) 0%, hsl(263 70% 58% / 0.2) 50%, hsl(330 80% 60% / 0.3) 100%)',
       }} />;
     case 'dots':
@@ -353,11 +515,11 @@ function WallpaperPreview({ type }: { type: WallpaperOption }) {
         backgroundSize: '8px 8px',
       }} />;
     case 'waves':
-      return <div className={`${base}`} style={{
+      return <div className={base} style={{
         background: `linear-gradient(180deg, hsl(var(--primary) / 0.05) 0%, hsl(var(--primary) / 0.15) 40%, hsl(var(--primary) / 0.05) 60%, hsl(var(--primary) / 0.1) 100%)`,
       }} />;
     case 'aurora':
-      return <div className={`${base}`} style={{
+      return <div className={base} style={{
         background: `linear-gradient(135deg, hsl(185 70% 50% / 0.2) 0%, hsl(142 71% 45% / 0.15) 30%, hsl(263 70% 58% / 0.2) 60%, hsl(330 80% 60% / 0.15) 100%)`,
       }} />;
     case 'starfield':
@@ -366,7 +528,7 @@ function WallpaperPreview({ type }: { type: WallpaperOption }) {
         backgroundSize: '5px 5px',
       }} />;
     default:
-      return <div className={`${base} bg-background`} />;
+      return <div className={`${base} bg-muted`} />;
   }
 }
 
