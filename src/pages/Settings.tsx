@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useSettings, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
+import { isAnimatedWallpaper } from '@/components/wallpapers/AnimatedWallpaperRenderer';
 import { useInterfaceSettings } from '@/hooks/useInterfaceSettings';
 import {
   InterfaceStyle,
@@ -11,7 +12,7 @@ import {
 } from '@/types/interfaceSettings';
 import {
   Settings as SettingsIcon, Palette, Image, Check, Sparkles,
-  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye
+  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit
 } from 'lucide-react';
 import { toast } from 'sonner';
 
