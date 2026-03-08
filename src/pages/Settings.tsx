@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useSettings, ThemeMode, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
-import { Settings as SettingsIcon, Sun, Moon, Monitor, Palette, Image, Check, Sparkles, Upload, X } from 'lucide-react';
+import { InterfaceSettingsSection } from '@/components/InterfaceSettingsSection';
+import { Settings as SettingsIcon, Sun, Moon, Monitor, Palette, Image, Check, Sparkles, Upload, X, Layers } from 'lucide-react';
 import { toast } from 'sonner';
 
 const themeModes: { value: ThemeMode; label: string; icon: typeof Sun; description: string }[] = [
@@ -299,6 +300,16 @@ const Settings = () => {
             </label>
           )}
         </div>
+
+        {/* Interface Customization */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 px-1">
+            <Layers className="w-5 h-5 text-primary" />
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Interface</h2>
+          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground px-1">Customize UI style, animations, layout & theme</p>
+        </div>
+        <InterfaceSettingsSection />
 
         {/* App Info */}
         <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 card-hover shadow-xl">
