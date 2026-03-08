@@ -120,7 +120,7 @@ export function TraderJournal() {
 
   const handleSubmit = async () => {
     if (!isValid) return;
-    await addEntry({
+    const payload = {
       tradeDate: form.tradeDate,
       pair: form.pair,
       direction: form.direction as 'buy' | 'sell',
@@ -134,7 +134,12 @@ export function TraderJournal() {
       mistakeNotes: form.mistakeNotes || null,
       chartImageUrl: form.chartImageUrls[0] || null,
       chartImageUrls: form.chartImageUrls,
-    });
+    };
+    if (editingId) {
+      await updateEntry(editingId, payload);
+    } else {
+      await addEntry(payload);
+    }
     resetForm();
     setIsOpen(false);
   };
