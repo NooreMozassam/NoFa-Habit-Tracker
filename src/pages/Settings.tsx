@@ -79,6 +79,15 @@ const imageWallpapers: { value: WallpaperOption; label: string; emoji: string }[
   { value: 'night-city', label: 'Night City', emoji: '🌃' },
 ];
 
+const animatedWallpapers: { value: WallpaperOption; label: string; emoji: string; desc: string; colors: string[] }[] = [
+  { value: 'anim-aurora', label: 'Aurora', emoji: '🌌', desc: 'Flowing gradient waves', colors: ['hsl(280,70%,50%)', 'hsl(200,80%,50%)', 'hsl(185,70%,45%)'] },
+  { value: 'anim-particles', label: 'Particles', emoji: '✨', desc: 'Floating glow particles', colors: ['hsl(185,70%,50%)', 'hsl(185,60%,60%)', 'hsl(200,70%,55%)'] },
+  { value: 'anim-grid-wave', label: 'Grid Wave', emoji: '🔲', desc: 'Tech grid motion', colors: ['hsl(200,80%,50%)', 'hsl(185,80%,55%)', 'hsl(220,70%,50%)'] },
+  { value: 'anim-liquid-blob', label: 'Liquid', emoji: '💧', desc: 'Morphing blobs', colors: ['hsl(280,70%,50%)', 'hsl(185,70%,45%)', 'hsl(260,60%,55%)'] },
+  { value: 'anim-cosmic', label: 'Cosmic', emoji: '🌠', desc: 'Space nebula & stars', colors: ['hsl(260,60%,40%)', 'hsl(200,50%,35%)', 'hsl(300,50%,40%)'] },
+  { value: 'anim-thunderstorm', label: 'Thunder', emoji: '⚡', desc: 'Lightning & rain', colors: ['hsl(230,20%,15%)', 'hsl(240,80%,70%)', 'hsl(210,50%,50%)'] },
+];
+
 const tabs: { value: SettingsTab; label: string; icon: typeof Palette }[] = [
   { value: 'appearance', label: 'Theme', icon: Palette },
   { value: 'interface', label: 'Interface', icon: Layers },
