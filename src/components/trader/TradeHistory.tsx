@@ -38,6 +38,8 @@ export function TradeHistory() {
   const [scoreFilter, setScoreFilter] = useState('all');
   const [searchPair, setSearchPair] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [viewImages, setViewImages] = useState<string[] | null>(null);
+  const [viewIndex, setViewIndex] = useState(0);
 
   // Map discipline scores from trades table to journal entries by date
   const tradeScoreMap = useMemo(() => {
