@@ -29,8 +29,9 @@ const cardColors = [
 
 export function TraderJournal() {
   const { user } = useAuth();
-  const { entries, loading, addEntry, deleteEntry } = useTraderJournal();
+  const { entries, loading, addEntry, updateEntry, deleteEntry } = useTraderJournal();
   const [isOpen, setIsOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [chartPreviews, setChartPreviews] = useState<string[]>([]);
