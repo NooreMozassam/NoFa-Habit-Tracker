@@ -255,7 +255,8 @@ export function TraderJournal() {
         <DialogContent className="sm:max-w-[600px] bg-card border-border max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <Plus className="w-5 h-5 text-primary" /> Log Trade
+              {editingId ? <Pencil className="w-5 h-5 text-primary" /> : <Plus className="w-5 h-5 text-primary" />}
+              {editingId ? 'Edit Trade' : 'Log Trade'}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
