@@ -12,7 +12,7 @@ import {
 } from '@/types/interfaceSettings';
 import {
   Settings as SettingsIcon, Palette, Image, Check, Sparkles,
-  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit
+  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit, RotateCcw
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -528,8 +528,33 @@ const Settings = () => {
           )}
         </div>
 
+        {/* Reset Settings */}
+        <div className="bg-card rounded-xl sm:rounded-2xl border border-destructive/20 p-4 sm:p-5 card-hover shadow-xl mt-5 sm:mt-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-destructive/15 flex items-center justify-center">
+                <RotateCcw className="w-5 h-5 text-destructive" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Reset All Settings</p>
+                <p className="text-xs text-muted-foreground">Restore theme, interface, and wallpaper to defaults</p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                updateAppSettings({ accentColor: 'green', wallpaper: 'none', customWallpaperUrl: undefined });
+                updateUISettings({ interface_style: 'glass', animation_level: 'smooth', dashboard_layout: 'cards', theme_mode: 'dark' });
+                toast.success('All settings reset to defaults');
+              }}
+              className="px-4 py-2 rounded-xl border-2 border-destructive/30 hover:border-destructive/60 hover:bg-destructive/10 text-destructive text-xs font-semibold transition-all duration-300"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
         {/* App Info */}
-        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 card-hover shadow-xl mt-5 sm:mt-6">
+        <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 card-hover shadow-xl mt-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-primary" />
