@@ -196,9 +196,12 @@ export function TradeHistory() {
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden md:table-cell">Emotion</th>
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Mistake</th>
                   <th className="text-left p-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Chart</th>
+                </tr>
               </thead>
               <tbody>
-                {filtered.map((entry, i) => (
+                {filtered.map((entry, i) => {
+                  const images = getEntryImages(entry);
+                  return (
                   <tr key={entry.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
                     <td className="p-3 text-foreground whitespace-nowrap">{format(parseISO(entry.tradeDate), 'MMM d')}</td>
                     <td className="p-3 font-semibold text-foreground">{entry.pair}</td>
@@ -224,11 +227,43 @@ export function TradeHistory() {
                         <span className="bg-destructive/20 text-destructive px-2 py-0.5 rounded-full text-xs font-semibold">{entry.mistakeTag}</span>
                       )}
                     </td>
+                    <td className="p-3">
+                      {images.length > 0 ? (
+                        <button onClick={() => { setViewImages(images); setViewIndex(0); }} className="flex items-center gap-1 text-primary hover:opacity-70">
+                          <Image className="w-4 h-4" />
+                          <span className="text-xs">{images.length}</span>
+                        </button>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Image Lightbox */}
+      {viewImages && (
+        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center" onClick={() => setViewImages(null)}>
+          <button className="absolute top-4 right-4 text-white/70 hover:text-white" onClick={() => setViewImages(null)}>
+            <X className="w-8 h-8" />
+          </button>
+          <img src={viewImages[viewIndex]} alt="Chart" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" onClick={e => e.stopPropagation()} />
+          {viewImages.length > 1 && (
+            <>
+              <button className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 rounded-full p-2" onClick={e => { e.stopPropagation(); setViewIndex(i => (i - 1 + viewImages.length) % viewImages.length); }}>
+                <ChevronLeft className="w-6 h-6 text-white" />
+              </button>
+              <button className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 rounded-full p-2" onClick={e => { e.stopPropagation(); setViewIndex(i => (i + 1) % viewImages.length); }}>
+                <ChevronRight className="w-6 h-6 text-white" />
+              </button>
+              <div className="absolute bottom-4 text-white/70 text-sm">{viewIndex + 1} / {viewImages.length}</div>
+            </>
+          )}
         </div>
       )}
     </div>
