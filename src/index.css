@@ -406,4 +406,126 @@
     background-size: 40px 40px, 23px 23px;
     background-position: 0 0, 11px 11px;
   }
+
+  /* ========================= */
+  /* Interface Style Classes   */
+  /* ========================= */
+
+  /* Glass - frosted glassmorphism */
+  .ui-glass .bg-card,
+  .ui-glass [class*="bg-card"] {
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    background: hsl(var(--card) / 0.65) !important;
+    border: 1px solid hsl(var(--border) / 0.4);
+    box-shadow: 0 8px 32px hsl(var(--primary) / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+  }
+
+  /* Minimal - clean and flat */
+  .ui-minimal .bg-card,
+  .ui-minimal [class*="bg-card"] {
+    backdrop-filter: none;
+    background: hsl(var(--card)) !important;
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow: none;
+    border-radius: 8px;
+  }
+
+  .ui-minimal .card-hover:hover {
+    transform: none !important;
+    box-shadow: 0 1px 3px hsl(var(--foreground) / 0.06) !important;
+  }
+
+  /* Gamified - colorful accents, badges */
+  .ui-gamified .bg-card,
+  .ui-gamified [class*="bg-card"] {
+    background: hsl(var(--card)) !important;
+    border: 2px solid hsl(var(--primary) / 0.25);
+    box-shadow: 0 4px 16px hsl(var(--primary) / 0.12), 0 0 0 1px hsl(var(--primary) / 0.08);
+    border-radius: 16px;
+  }
+
+  .ui-gamified .card-hover:hover {
+    border-color: hsl(var(--primary) / 0.5);
+    box-shadow: 0 6px 24px hsl(var(--primary) / 0.2) !important;
+  }
+
+  /* Analytics - data-dense, sharp borders */
+  .ui-analytics .bg-card,
+  .ui-analytics [class*="bg-card"] {
+    background: hsl(var(--card)) !important;
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04);
+    border-radius: 6px;
+  }
+
+  .ui-analytics .card-hover:hover {
+    transform: none !important;
+    box-shadow: 0 2px 8px hsl(var(--foreground) / 0.08) !important;
+  }
+
+  /* Futuristic - glowing gradients */
+  .ui-futuristic .bg-card,
+  .ui-futuristic [class*="bg-card"] {
+    background: linear-gradient(135deg, hsl(var(--card) / 0.9), hsl(var(--card) / 0.7)) !important;
+    border: 1px solid hsl(var(--primary) / 0.3);
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.1), 0 0 60px hsl(var(--primary) / 0.05), inset 0 1px 0 hsl(var(--primary) / 0.1);
+    border-radius: 16px;
+  }
+
+  .ui-futuristic .card-hover:hover {
+    box-shadow: 0 0 30px hsl(var(--primary) / 0.25), 0 0 80px hsl(var(--primary) / 0.1) !important;
+    border-color: hsl(var(--primary) / 0.5);
+  }
+
+  .ui-futuristic .text-foreground {
+    text-shadow: 0 0 20px hsl(var(--primary) / 0.15);
+  }
+
+  /* ========================= */
+  /* Animation Level Classes   */
+  /* ========================= */
+
+  .anim-off * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+
+  .anim-minimal * {
+    animation-duration: 0.15s !important;
+    transition-duration: 0.15s !important;
+  }
+
+  .anim-smooth * {
+    /* default - no overrides needed */
+  }
+
+  .anim-high .page-enter {
+    animation-duration: 0.6s;
+  }
+
+  .anim-high .card-hover:hover {
+    transform: translateY(-4px) scale(1.01);
+  }
+
+  .anim-high .habit-completed {
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  /* ========================= */
+  /* Dashboard Layout Classes  */
+  /* ========================= */
+
+  .layout-compact .container {
+    max-width: 640px;
+  }
+
+  .layout-compact .bg-card,
+  .layout-compact [class*="bg-card"] {
+    padding: 0.75rem !important;
+  }
+
+  .layout-focus .container {
+    max-width: 520px;
+  }
 }
