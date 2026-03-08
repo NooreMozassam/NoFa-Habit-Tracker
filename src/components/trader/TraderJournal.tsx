@@ -4,7 +4,7 @@ import { EMOTION_OPTIONS } from '@/types/trader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { format, parseISO } from 'date-fns';
-import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,8 +29,9 @@ const cardColors = [
 
 export function TraderJournal() {
   const { user } = useAuth();
-  const { entries, loading, addEntry, deleteEntry } = useTraderJournal();
+  const { entries, loading, addEntry, updateEntry, deleteEntry } = useTraderJournal();
   const [isOpen, setIsOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [chartPreviews, setChartPreviews] = useState<string[]>([]);
@@ -61,6 +62,28 @@ export function TraderJournal() {
       chartImageUrls: [],
     });
     setChartPreviews([]);
+    setEditingId(null);
+  };
+
+  const openEdit = (entry: typeof entries[0]) => {
+    setEditingId(entry.id);
+    const images = entry.chartImageUrls.length > 0 ? entry.chartImageUrls : entry.chartImageUrl ? [entry.chartImageUrl] : [];
+    setForm({
+      tradeDate: entry.tradeDate,
+      pair: entry.pair,
+      direction: entry.direction,
+      entryPrice: String(entry.entryPrice),
+      stopLoss: String(entry.stopLoss),
+      takeProfit: String(entry.takeProfit),
+      result: entry.result,
+      emotionBefore: entry.emotionBefore,
+      emotionAfter: entry.emotionAfter,
+      mistakeTag: entry.mistakeTag || '',
+      mistakeNotes: entry.mistakeNotes || '',
+      chartImageUrls: images,
+    });
+    setChartPreviews(images); // existing URLs serve as previews
+    setIsOpen(true);
   };
 
   const handleChartUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,7 +120,7 @@ export function TraderJournal() {
 
   const handleSubmit = async () => {
     if (!isValid) return;
-    await addEntry({
+    const payload = {
       tradeDate: form.tradeDate,
       pair: form.pair,
       direction: form.direction as 'buy' | 'sell',
@@ -111,7 +134,12 @@ export function TraderJournal() {
       mistakeNotes: form.mistakeNotes || null,
       chartImageUrl: form.chartImageUrls[0] || null,
       chartImageUrls: form.chartImageUrls,
-    });
+    };
+    if (editingId) {
+      await updateEntry(editingId, payload);
+    } else {
+      await addEntry(payload);
+    }
     resetForm();
     setIsOpen(false);
   };
@@ -177,6 +205,9 @@ export function TraderJournal() {
                         {images.length > 1 && <span className="text-[10px] text-primary ml-0.5">{images.length}</span>}
                       </button>
                     )}
+                    <button onClick={() => openEdit(entry)} className="p-1.5 hover:opacity-70 text-primary">
+                      <Pencil className="w-4 h-4" />
+                    </button>
                     <button onClick={() => setDeleteId(entry.id)} className="p-1.5 hover:opacity-70 text-destructive">
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -224,7 +255,8 @@ export function TraderJournal() {
         <DialogContent className="sm:max-w-[600px] bg-card border-border max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <Plus className="w-5 h-5 text-primary" /> Log Trade
+              {editingId ? <Pencil className="w-5 h-5 text-primary" /> : <Plus className="w-5 h-5 text-primary" />}
+              {editingId ? 'Edit Trade' : 'Log Trade'}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -346,7 +378,7 @@ export function TraderJournal() {
             <div className="flex gap-3 justify-end pt-2">
               <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={!isValid} className="bg-primary hover:bg-primary/90 btn-glow">
-                Log Trade
+                {editingId ? 'Save Changes' : 'Log Trade'}
               </Button>
             </div>
           </div>
