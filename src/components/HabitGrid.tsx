@@ -40,15 +40,6 @@ export function HabitGrid({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingHabitId, setDeletingHabitId] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  const totalPages = Math.max(1, Math.ceil(habits.length / HABITS_PER_PAGE));
-  const paginatedHabits = habits.slice(currentPage * HABITS_PER_PAGE, (currentPage + 1) * HABITS_PER_PAGE);
-
-  // Reset page if out of bounds (e.g. after deleting)
-  if (currentPage >= totalPages && currentPage > 0) {
-    setCurrentPage(totalPages - 1);
-  }
 
   const isTodayDate = (dateStr: string) => isToday(parseISO(dateStr));
   const isBeforeAppStart = (dateStr: string) => isBefore(parseISO(dateStr), APP_START_DATE);
