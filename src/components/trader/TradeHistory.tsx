@@ -76,6 +76,12 @@ export function TradeHistory() {
 
   const hasActiveFilters = dateFrom || dateTo || resultFilter !== 'all' || scoreFilter !== 'all' || searchPair;
 
+  const getEntryImages = (entry: typeof entries[0]) => {
+    if (entry.chartImageUrls.length > 0) return entry.chartImageUrls;
+    if (entry.chartImageUrl) return [entry.chartImageUrl];
+    return [];
+  };
+
   const stats = useMemo(() => {
     const wins = filtered.filter(e => e.result === 'tp_hit').length;
     const losses = filtered.filter(e => e.result === 'sl_hit').length;
