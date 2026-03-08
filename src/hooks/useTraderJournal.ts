@@ -95,6 +95,29 @@ export function useTraderJournal() {
     await fetchEntries();
   }, [user, fetchEntries]);
 
+  const updateEntry = useCallback(async (id: string, entry: Partial<Omit<TraderJournalEntry, 'id' | 'userId' | 'createdAt'>>) => {
+    if (!user) return;
+    const payload: Record<string, any> = {};
+    if (entry.pair !== undefined) payload.pair = entry.pair;
+    if (entry.direction !== undefined) payload.direction = entry.direction;
+    if (entry.entryPrice !== undefined) payload.entry_price = entry.entryPrice;
+    if (entry.stopLoss !== undefined) payload.stop_loss = entry.stopLoss;
+    if (entry.takeProfit !== undefined) payload.take_profit = entry.takeProfit;
+    if (entry.result !== undefined) payload.result = entry.result;
+    if (entry.mistakeTag !== undefined) payload.mistake_tag = entry.mistakeTag;
+    if (entry.mistakeNotes !== undefined) payload.mistake_notes = entry.mistakeNotes;
+    if (entry.emotionBefore !== undefined) payload.emotion_before = entry.emotionBefore;
+    if (entry.emotionAfter !== undefined) payload.emotion_after = entry.emotionAfter;
+    if (entry.chartImageUrl !== undefined) payload.chart_image_url = entry.chartImageUrl;
+    if (entry.chartImageUrls !== undefined) payload.chart_image_urls = entry.chartImageUrls;
+    if (entry.tradeDate !== undefined) payload.trade_date = entry.tradeDate;
+
+    const { error } = await supabase.from('trader_journal').update(payload).eq('id', id).eq('user_id', user.id);
+    if (error) { toast.error('Failed to update trade'); return; }
+    toast.success('Trade updated!');
+    await fetchEntries();
+  }, [user, fetchEntries]);
+
   const deleteEntry = useCallback(async (id: string) => {
     const { error } = await supabase.from('trader_journal').delete().eq('id', id);
     if (error) { toast.error('Failed to delete'); return; }
@@ -102,5 +125,5 @@ export function useTraderJournal() {
     await fetchEntries();
   }, [fetchEntries]);
 
-  return { entries, loading, addEntry, deleteEntry };
+  return { entries, loading, addEntry, updateEntry, deleteEntry };
 }
