@@ -112,7 +112,7 @@ export function HabitGrid({
 
   return (
     <>
-      <div className="relative bg-card rounded-xl sm:rounded-2xl overflow-hidden shadow-xl card-hover border border-cyan-500/30" style={{ boxShadow: '0 0 15px rgba(0, 255, 255, 0.15), 0 0 30px rgba(0, 255, 255, 0.08), inset 0 0 15px rgba(0, 255, 255, 0.05)' }}>
+      <div className="relative bg-card rounded-xl sm:rounded-2xl overflow-hidden shadow-xl border border-cyan-500/30" style={{ boxShadow: '0 0 15px rgba(0, 255, 255, 0.15), 0 0 30px rgba(0, 255, 255, 0.08), inset 0 0 15px rgba(0, 255, 255, 0.05)' }}>
         {/* Aqua glow border overlay */}
         <div className="absolute inset-0 rounded-xl sm:rounded-2xl pointer-events-none z-10" style={{ background: 'linear-gradient(135deg, rgba(0,255,255,0.12) 0%, transparent 40%, transparent 60%, rgba(0,255,255,0.12) 100%)', border: '1px solid rgba(0,255,255,0.2)' }} />
         {/* Scrollable container for mobile */}
