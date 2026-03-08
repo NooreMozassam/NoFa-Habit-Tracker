@@ -205,6 +205,9 @@ export function TraderJournal() {
                         {images.length > 1 && <span className="text-[10px] text-primary ml-0.5">{images.length}</span>}
                       </button>
                     )}
+                    <button onClick={() => openEdit(entry)} className="p-1.5 hover:opacity-70 text-primary">
+                      <Pencil className="w-4 h-4" />
+                    </button>
                     <button onClick={() => setDeleteId(entry.id)} className="p-1.5 hover:opacity-70 text-destructive">
                       <Trash2 className="w-4 h-4" />
                     </button>
