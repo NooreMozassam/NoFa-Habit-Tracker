@@ -174,7 +174,7 @@ export function HabitGrid({
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-muted-foreground hover:text-foreground cursor-grab hidden sm:block">
                       <GripVertical className="w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
-                    <span className="text-lg sm:text-xl md:text-2xl transition-transform duration-300 group-hover:scale-110 shrink-0">{habit.emoji}</span>
+                    <span className="text-lg sm:text-xl md:text-2xl shrink-0">{habit.emoji}</span>
                     <span className="font-medium sm:font-semibold text-foreground text-xs sm:text-sm md:text-base flex-1 truncate min-w-0" title={habit.name}>
                       {habit.name}
                     </span>
