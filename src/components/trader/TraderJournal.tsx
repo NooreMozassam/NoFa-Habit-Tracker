@@ -4,7 +4,7 @@ import { EMOTION_OPTIONS } from '@/types/trader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { format, parseISO } from 'date-fns';
-import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Upload, X, TrendingUp, TrendingDown, Image, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
