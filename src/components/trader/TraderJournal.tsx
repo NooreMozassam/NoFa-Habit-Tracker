@@ -62,6 +62,28 @@ export function TraderJournal() {
       chartImageUrls: [],
     });
     setChartPreviews([]);
+    setEditingId(null);
+  };
+
+  const openEdit = (entry: typeof entries[0]) => {
+    setEditingId(entry.id);
+    const images = entry.chartImageUrls.length > 0 ? entry.chartImageUrls : entry.chartImageUrl ? [entry.chartImageUrl] : [];
+    setForm({
+      tradeDate: entry.tradeDate,
+      pair: entry.pair,
+      direction: entry.direction,
+      entryPrice: String(entry.entryPrice),
+      stopLoss: String(entry.stopLoss),
+      takeProfit: String(entry.takeProfit),
+      result: entry.result,
+      emotionBefore: entry.emotionBefore,
+      emotionAfter: entry.emotionAfter,
+      mistakeTag: entry.mistakeTag || '',
+      mistakeNotes: entry.mistakeNotes || '',
+      chartImageUrls: images,
+    });
+    setChartPreviews(images); // existing URLs serve as previews
+    setIsOpen(true);
   };
 
   const handleChartUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
