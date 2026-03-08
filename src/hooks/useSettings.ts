@@ -2,18 +2,31 @@ import { useState, useEffect, useCallback } from 'react';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type AccentColor = 'green' | 'blue' | 'purple' | 'orange' | 'pink' | 'red' | 'cyan' | 'amber';
-export type WallpaperOption = 'none' | 'gradient-mesh' | 'dots' | 'grid' | 'waves' | 'aurora' | 'starfield';
+export type WallpaperOption = 'none' | 'gradient-mesh' | 'dots' | 'grid' | 'waves' | 'aurora' | 'starfield'
+  | 'motivational-dark' | 'anime-warrior' | 'anime-quotes' | 'grind-silence' | 'wolf-moon' | 'cyber-grid' | 'night-city' | 'custom';
 
 export interface AppSettings {
   themeMode: ThemeMode;
   accentColor: AccentColor;
   wallpaper: WallpaperOption;
+  customWallpaperUrl?: string;
 }
 
 const defaultSettings: AppSettings = {
   themeMode: 'dark',
   accentColor: 'green',
   wallpaper: 'none',
+};
+
+// Map image-based wallpapers to their public paths
+export const IMAGE_WALLPAPERS: Record<string, string> = {
+  'motivational-dark': '/wallpapers/motivational-dark.jpg',
+  'anime-warrior': '/wallpapers/anime-warrior.jpg',
+  'anime-quotes': '/wallpapers/anime-quotes.jpg',
+  'grind-silence': '/wallpapers/grind-silence.jpg',
+  'wolf-moon': '/wallpapers/wolf-moon.jpg',
+  'cyber-grid': '/wallpapers/cyber-grid.jpg',
+  'night-city': '/wallpapers/night-city.jpg',
 };
 
 const accentColors: Record<AccentColor, { primary: string; accent: string; ring: string; chart1: string; chart2: string; chart3: string; sidebar: string }> = {
@@ -138,7 +151,6 @@ const darkThemeBase: Record<string, string> = {
 function applyTheme(settings: AppSettings) {
   const root = document.documentElement;
 
-  // Determine if we should use light or dark
   let isDark = settings.themeMode === 'dark';
   if (settings.themeMode === 'system') {
     isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -147,12 +159,10 @@ function applyTheme(settings: AppSettings) {
   const base = isDark ? darkThemeBase : lightThemeBase;
   const accent = accentColors[settings.accentColor];
 
-  // Apply base theme
   Object.entries(base).forEach(([prop, val]) => {
     root.style.setProperty(prop, val);
   });
 
-  // Apply accent colors
   root.style.setProperty('--primary', accent.primary);
   root.style.setProperty('--accent', accent.accent);
   root.style.setProperty('--ring', accent.ring);
@@ -163,10 +173,34 @@ function applyTheme(settings: AppSettings) {
   root.style.setProperty('--sidebar-primary', accent.sidebar);
   root.style.setProperty('--sidebar-ring', accent.sidebar);
 
-  // Apply wallpaper class
+  // Remove all wallpaper classes
   document.body.className = document.body.className.replace(/wallpaper-\S+/g, '');
-  if (settings.wallpaper !== 'none') {
-    document.body.classList.add(`wallpaper-${settings.wallpaper}`);
+  // Remove any inline background-image from body
+  document.body.style.backgroundImage = '';
+  document.body.style.backgroundSize = '';
+  document.body.style.backgroundPosition = '';
+  document.body.style.backgroundAttachment = '';
+  document.body.style.backgroundRepeat = '';
+
+  const wp = settings.wallpaper;
+
+  if (wp === 'custom' && settings.customWallpaperUrl) {
+    // Custom uploaded wallpaper
+    document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${settings.customWallpaperUrl})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundRepeat = 'no-repeat';
+  } else if (IMAGE_WALLPAPERS[wp]) {
+    // Preset image wallpaper with overlay
+    document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${IMAGE_WALLPAPERS[wp]})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundRepeat = 'no-repeat';
+  } else if (wp !== 'none') {
+    // CSS-based wallpaper
+    document.body.classList.add(`wallpaper-${wp}`);
   }
 }
 
@@ -185,7 +219,6 @@ export function useSettings() {
     localStorage.setItem('app-settings', JSON.stringify(settings));
   }, [settings]);
 
-  // Listen for system theme changes
   useEffect(() => {
     if (settings.themeMode !== 'system') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
