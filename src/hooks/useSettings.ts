@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type AccentColor = 'green' | 'blue' | 'purple' | 'orange' | 'pink' | 'red' | 'cyan' | 'amber';
 export type WallpaperOption = 'none' | 'gradient-mesh' | 'dots' | 'grid' | 'waves' | 'aurora' | 'starfield'
-  | 'motivational-dark' | 'anime-warrior' | 'anime-quotes' | 'grind-silence' | 'wolf-moon' | 'cyber-grid' | 'night-city' | 'custom';
+  | 'motivational-dark' | 'anime-warrior' | 'anime-quotes' | 'grind-silence' | 'wolf-moon' | 'cyber-grid' | 'night-city' | 'custom'
+  | 'anim-aurora' | 'anim-particles' | 'anim-grid-wave' | 'anim-liquid-blob' | 'anim-cosmic' | 'anim-thunderstorm';
 
 export interface AppSettings {
   themeMode: ThemeMode;

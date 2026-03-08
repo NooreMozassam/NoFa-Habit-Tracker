@@ -14,15 +14,58 @@ import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import AnimatedWallpaperRenderer, { isAnimatedWallpaper, AnimatedWallpaperType } from "@/components/wallpapers/AnimatedWallpaperRenderer";
 
 const TradeHistoryPage = lazy(() => import("./pages/TradeHistoryPage"));
 
 const queryClient = new QueryClient();
 
+function ActiveWallpaper() {
+  const [wallpaper, setWallpaper] = useState<string>('none');
+
+  useEffect(() => {
+    // Read initial
+    try {
+      const stored = localStorage.getItem('app-settings');
+      if (stored) {
+        const s = JSON.parse(stored);
+        if (s.wallpaper) setWallpaper(s.wallpaper);
+      }
+    } catch {}
+
+    // Listen for changes
+    const handler = (e: StorageEvent) => {
+      if (e.key === 'app-settings' && e.newValue) {
+        try {
+          const s = JSON.parse(e.newValue);
+          if (s.wallpaper) setWallpaper(s.wallpaper);
+        } catch {}
+      }
+    };
+
+    // Custom event for same-tab updates
+    const customHandler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.wallpaper) setWallpaper(detail.wallpaper);
+    };
+
+    window.addEventListener('storage', handler);
+    window.addEventListener('wallpaper-change', customHandler);
+    return () => {
+      window.removeEventListener('storage', handler);
+      window.removeEventListener('wallpaper-change', customHandler);
+    };
+  }, []);
+
+  if (!isAnimatedWallpaper(wallpaper)) return null;
+  return <AnimatedWallpaperRenderer type={wallpaper} />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <ActiveWallpaper />
       <Toaster />
       <Sonner />
       <BrowserRouter>
