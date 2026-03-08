@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { useSettings, AccentColor, WallpaperOption, IMAGE_WALLPAPERS } from '@/hooks/useSettings';
+import { isAnimatedWallpaper } from '@/components/wallpapers/AnimatedWallpaperRenderer';
 import { useInterfaceSettings } from '@/hooks/useInterfaceSettings';
 import {
   InterfaceStyle,
@@ -11,7 +12,7 @@ import {
 } from '@/types/interfaceSettings';
 import {
   Settings as SettingsIcon, Palette, Image, Check, Sparkles,
-  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye
+  Upload, X, Layers, Zap, LayoutGrid, Moon, Sun, Monitor, Eye, CloudLightning, Waves, Atom, Grid3X3, Droplets, Orbit
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -76,6 +77,15 @@ const imageWallpapers: { value: WallpaperOption; label: string; emoji: string }[
   { value: 'wolf-moon', label: 'Wolf', emoji: '🐺' },
   { value: 'cyber-grid', label: 'Cyber', emoji: '💚' },
   { value: 'night-city', label: 'Night City', emoji: '🌃' },
+];
+
+const animatedWallpapers: { value: WallpaperOption; label: string; emoji: string; desc: string; colors: string[] }[] = [
+  { value: 'anim-aurora', label: 'Aurora', emoji: '🌌', desc: 'Flowing gradient waves', colors: ['hsl(280,70%,50%)', 'hsl(200,80%,50%)', 'hsl(185,70%,45%)'] },
+  { value: 'anim-particles', label: 'Particles', emoji: '✨', desc: 'Floating glow particles', colors: ['hsl(185,70%,50%)', 'hsl(185,60%,60%)', 'hsl(200,70%,55%)'] },
+  { value: 'anim-grid-wave', label: 'Grid Wave', emoji: '🔲', desc: 'Tech grid motion', colors: ['hsl(200,80%,50%)', 'hsl(185,80%,55%)', 'hsl(220,70%,50%)'] },
+  { value: 'anim-liquid-blob', label: 'Liquid', emoji: '💧', desc: 'Morphing blobs', colors: ['hsl(280,70%,50%)', 'hsl(185,70%,45%)', 'hsl(260,60%,55%)'] },
+  { value: 'anim-cosmic', label: 'Cosmic', emoji: '🌠', desc: 'Space nebula & stars', colors: ['hsl(260,60%,40%)', 'hsl(200,50%,35%)', 'hsl(300,50%,40%)'] },
+  { value: 'anim-thunderstorm', label: 'Thunder', emoji: '⚡', desc: 'Lightning & rain', colors: ['hsl(230,20%,15%)', 'hsl(240,80%,70%)', 'hsl(210,50%,50%)'] },
 ];
 
 const tabs: { value: SettingsTab; label: string; icon: typeof Palette }[] = [
@@ -385,7 +395,52 @@ const Settings = () => {
                 </div>
               </div>
 
-              {/* Image Wallpapers */}
+              {/* Animated Wallpapers */}
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-primary" />
+                  Animated Backgrounds
+                </h2>
+                <p className="text-xs text-muted-foreground">Living wallpapers with smooth animations</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {animatedWallpapers.map((wp) => {
+                    const isActive = appSettings.wallpaper === wp.value;
+                    return (
+                      <button
+                        key={wp.value}
+                        onClick={() => {
+                          updateAppSettings({ wallpaper: wp.value });
+                          toast.success(`${wp.label} wallpaper activated!`);
+                        }}
+                        className={`relative flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-secondary/30 hover:border-muted-foreground/40 hover:bg-secondary/50'
+                        }`}
+                        style={isActive ? { boxShadow: '0 0 15px hsl(var(--primary) / 0.3)' } : undefined}
+                      >
+                        {isActive && (
+                          <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center z-10">
+                            <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                          </div>
+                        )}
+                        <div className="w-full aspect-[4/3] rounded-lg overflow-hidden relative" style={{
+                          background: `linear-gradient(135deg, ${wp.colors[0]}, ${wp.colors[1]}, ${wp.colors[2]})`,
+                        }}>
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <span className="text-2xl">{wp.emoji}</span>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] sm:text-xs font-semibold ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {wp.label}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground leading-tight">{wp.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 space-y-4 card-hover shadow-xl">
                 <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" />

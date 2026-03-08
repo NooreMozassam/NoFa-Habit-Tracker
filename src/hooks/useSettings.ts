@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type AccentColor = 'green' | 'blue' | 'purple' | 'orange' | 'pink' | 'red' | 'cyan' | 'amber';
 export type WallpaperOption = 'none' | 'gradient-mesh' | 'dots' | 'grid' | 'waves' | 'aurora' | 'starfield'
-  | 'motivational-dark' | 'anime-warrior' | 'anime-quotes' | 'grind-silence' | 'wolf-moon' | 'cyber-grid' | 'night-city' | 'custom';
+  | 'motivational-dark' | 'anime-warrior' | 'anime-quotes' | 'grind-silence' | 'wolf-moon' | 'cyber-grid' | 'night-city' | 'custom'
+  | 'anim-aurora' | 'anim-particles' | 'anim-grid-wave' | 'anim-liquid-blob' | 'anim-cosmic' | 'anim-thunderstorm';
 
 export interface AppSettings {
   themeMode: ThemeMode;
@@ -185,6 +186,16 @@ function applyTheme(settings: AppSettings) {
   } catch {}
 
   const wp = settings.wallpaper;
+
+  // Animated wallpapers are handled by React components, just clear body styles
+  if (wp.startsWith('anim-')) {
+    // Dispatch event for React to pick up
+    window.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { wallpaper: wp } }));
+    return;
+  }
+
+  // Dispatch event to clear animated wallpapers
+  window.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { wallpaper: wp } }));
 
   if (wp === 'custom' && settings.customWallpaperUrl) {
     document.body.style.backgroundImage = `linear-gradient(hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75), hsl(${isDark ? '220 20% 10%' : '0 0% 98%'} / 0.75)), url(${settings.customWallpaperUrl})`;
