@@ -93,33 +93,58 @@ export function useTraderMode() {
 
   const saveChecklist = useCallback(async (data: Partial<TraderChecklist>) => {
     if (!user) return;
+
+    // Optimistic update: merge new data into current checklist state immediately
+    const merged: TraderChecklist = {
+      id: checklist?.id || '',
+      userId: user.id,
+      date: today,
+      marketBiasDefined: data.marketBiasDefined ?? checklist?.marketBiasDefined ?? false,
+      keyLevelsMarked: data.keyLevelsMarked ?? checklist?.keyLevelsMarked ?? false,
+      newsChecked: data.newsChecked ?? checklist?.newsChecked ?? false,
+      riskPerTrade: data.riskPerTrade !== undefined ? data.riskPerTrade : (checklist?.riskPerTrade ?? null),
+      maxDailyLoss: data.maxDailyLoss !== undefined ? data.maxDailyLoss : (checklist?.maxDailyLoss ?? null),
+      createdAt: checklist?.createdAt || new Date().toISOString(),
+    };
+
     if (checklist) {
+      setChecklist(merged);
       const { error } = await supabase
         .from('trader_checklists')
         .update({
-          market_bias_defined: data.marketBiasDefined ?? checklist.marketBiasDefined,
-          key_levels_marked: data.keyLevelsMarked ?? checklist.keyLevelsMarked,
-          news_checked: data.newsChecked ?? checklist.newsChecked,
-          risk_per_trade: data.riskPerTrade ?? checklist.riskPerTrade,
-          max_daily_loss: data.maxDailyLoss ?? checklist.maxDailyLoss,
+          market_bias_defined: merged.marketBiasDefined,
+          key_levels_marked: merged.keyLevelsMarked,
+          news_checked: merged.newsChecked,
+          risk_per_trade: merged.riskPerTrade,
+          max_daily_loss: merged.maxDailyLoss,
         })
         .eq('id', checklist.id);
-      if (error) { toast.error('Failed to update checklist'); return; }
+      if (error) {
+        toast.error('Failed to update checklist');
+        await fetchData(); // revert on error
+      }
     } else {
-      const { error } = await supabase
+      const { data: inserted, error } = await supabase
         .from('trader_checklists')
         .insert({
           user_id: user.id,
           date: today,
-          market_bias_defined: data.marketBiasDefined ?? false,
-          key_levels_marked: data.keyLevelsMarked ?? false,
-          news_checked: data.newsChecked ?? false,
-          risk_per_trade: data.riskPerTrade ?? null,
-          max_daily_loss: data.maxDailyLoss ?? null,
-        });
-      if (error) { toast.error('Failed to create checklist'); return; }
+          market_bias_defined: merged.marketBiasDefined,
+          key_levels_marked: merged.keyLevelsMarked,
+          news_checked: merged.newsChecked,
+          risk_per_trade: merged.riskPerTrade,
+          max_daily_loss: merged.maxDailyLoss,
+        })
+        .select()
+        .single();
+      if (error) {
+        toast.error('Failed to create checklist');
+        return;
+      }
+      if (inserted) {
+        setChecklist(mapChecklist(inserted));
+      }
     }
-    await fetchData();
   }, [user, checklist, today, fetchData]);
 
   const isChecklistComplete = checklist
