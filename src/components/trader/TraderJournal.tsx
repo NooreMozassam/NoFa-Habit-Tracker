@@ -378,7 +378,7 @@ export function TraderJournal() {
             <div className="flex gap-3 justify-end pt-2">
               <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={!isValid} className="bg-primary hover:bg-primary/90 btn-glow">
-                Log Trade
+                {editingId ? 'Save Changes' : 'Log Trade'}
               </Button>
             </div>
           </div>
