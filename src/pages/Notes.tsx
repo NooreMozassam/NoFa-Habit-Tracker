@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
+import { useDraft } from '@/hooks/useDraft';
 import { useNotes } from '@/hooks/useNotes';
 import { useAppMode } from '@/hooks/useAppMode';
 import { TraderNotes } from '@/components/trader/TraderNotes';
@@ -24,8 +25,8 @@ const Notes = () => {
   const { notes, addNote, updateNote, deleteNote, reorderNotes } = useNotes();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle, clearTitleDraft] = useDraft('note-title', '');
+  const [content, setContent, clearContentDraft] = useDraft('note-content', '');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -60,6 +61,8 @@ const Notes = () => {
     }
 
     setIsDialogOpen(false);
+    clearTitleDraft();
+    clearContentDraft();
     setTitle('');
     setContent('');
     setEditingNote(null);
