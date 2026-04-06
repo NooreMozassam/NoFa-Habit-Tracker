@@ -1,11 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Habit, DayProgress, WeeklyStats } from '@/types/habit';
-import { format, startOfWeek, addDays, isToday, parseISO, differenceInDays, isBefore, startOfDay } from 'date-fns';
+import { format, startOfWeek, addDays, isToday, parseISO, differenceInDays, isBefore, startOfDay, subDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
 // App starts from January 1, 2026
 const APP_START_DATE = new Date('2026-01-01');
+const COMPLETIONS_WINDOW_DAYS = 90;
 
 interface DbHabit {
   id: string;
@@ -28,8 +29,9 @@ export function useHabits() {
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => 
     startOfWeek(new Date(), { weekStartsOn: 1 })
   );
+  const pendingOps = useRef<Promise<any>[]>([]);
 
-  // Fetch habits and completions from database
+  // Fetch habits and completions from database (limited to 90 days)
   useEffect(() => {
     if (!user) {
       setHabits([]);
@@ -41,9 +43,19 @@ export function useHabits() {
     const fetchData = async () => {
       setLoading(true);
       
+      const windowStart = format(subDays(new Date(), COMPLETIONS_WINDOW_DAYS), 'yyyy-MM-dd');
+
       const [habitsResult, completionsResult] = await Promise.all([
-        supabase.from('habits').select('*').eq('user_id', user.id).order('order_index'),
-        supabase.from('habit_completions').select('habit_id, completed_date').eq('user_id', user.id)
+        supabase
+          .from('habits')
+          .select('id, name, emoji, order_index, created_at')
+          .eq('user_id', user.id)
+          .order('order_index'),
+        supabase
+          .from('habit_completions')
+          .select('habit_id, completed_date')
+          .eq('user_id', user.id)
+          .gte('completed_date', windowStart)
       ]);
 
       if (habitsResult.data) {
@@ -75,7 +87,7 @@ export function useHabits() {
     const { data, error } = await supabase
       .from('habits')
       .insert({ user_id: user.id, name, emoji, order_index: habits.length })
-      .select()
+      .select('id, name, emoji, created_at')
       .single();
 
     if (data && !error) {
@@ -110,7 +122,7 @@ export function useHabits() {
     
     setHabits(newHabits);
     
-    // Update order in database
+    // Batch update order in database
     await Promise.all(
       newHabits.map((h, index) => 
         supabase.from('habits').update({ order_index: index }).eq('id', h.id)
@@ -139,24 +151,21 @@ export function useHabits() {
 
     const existing = completions.find(c => c.habitId === habitId && c.date === date);
     
-    // Optimistic update - update UI immediately
+    // Optimistic update
     if (existing) {
       setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));
-      // Sync with database - await to ensure it completes
       const { error } = await supabase
         .from('habit_completions')
         .delete()
         .eq('habit_id', habitId)
         .eq('completed_date', date);
       
-      // Revert on error
       if (error) {
         console.error('Failed to delete completion:', error);
         setCompletions(prev => [...prev, { habitId, date, completed: true }]);
       }
     } else {
       setCompletions(prev => [...prev, { habitId, date, completed: true }]);
-      // Sync with database - await to ensure it completes
       const { error } = await supabase
         .from('habit_completions')
         .insert({ 
@@ -165,7 +174,6 @@ export function useHabits() {
           completed_date: date 
         });
       
-      // Revert on error
       if (error) {
         console.error('Failed to insert completion:', error);
         setCompletions(prev => prev.filter(c => !(c.habitId === habitId && c.date === date)));

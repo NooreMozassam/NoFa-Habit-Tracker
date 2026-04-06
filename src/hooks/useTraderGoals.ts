@@ -35,7 +35,7 @@ export function useTraderGoals() {
     setLoading(true);
     const { data, error } = await supabase
       .from('trader_goals')
-      .select('*')
+      .select('id, user_id, title, target_date, status, completed_at, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
     if (!error) setGoals((data || []).map(mapGoal));

@@ -62,7 +62,7 @@ export function useTraderProfile() {
     setLoading(true);
     const { data, error } = await supabase
       .from('trader_profiles')
-      .select('*')
+      .select('id, user_id, trading_style, experience_level, preferred_market, risk_per_trade, created_at, updated_at')
       .eq('user_id', user.id)
       .maybeSingle();
     if (data) setProfile(mapProfile(data));

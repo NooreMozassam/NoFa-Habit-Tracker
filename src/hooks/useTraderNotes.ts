@@ -33,7 +33,7 @@ export function useTraderNotes() {
     setLoading(true);
     const { data, error } = await supabase
       .from('trader_notes')
-      .select('*')
+      .select('id, user_id, title, content, created_at, updated_at')
       .eq('user_id', user.id)
       .order('updated_at', { ascending: false });
     if (!error) setNotes((data || []).map(mapNote));
