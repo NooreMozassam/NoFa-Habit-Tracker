@@ -34,7 +34,7 @@ const Profile = () => {
   const [localBio, setLocalBio] = useState('');
   const [localSections, setLocalSections] = useState(profile.customSections);
   const initializedRef = useRef(false);
-  const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
+  const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
     if (!initializedRef.current && (profile.name || profile.age || profile.bio || profile.customSections.length > 0)) {

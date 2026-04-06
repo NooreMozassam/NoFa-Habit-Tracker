@@ -27,7 +27,7 @@ export function useProfile() {
       setLoading(true);
       const { data } = await supabase
         .from('profiles')
-        .select('*')
+        .select('display_name, age, bio, avatar_url, custom_sections')
         .eq('id', user.id)
         .maybeSingle();
 

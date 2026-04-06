@@ -37,9 +37,10 @@ export function useJournal() {
       setLoading(true);
       const { data } = await supabase
         .from('journal_entries')
-        .select('*')
+        .select('id, date, content, mood, attachments, created_at, updated_at')
         .eq('user_id', user.id)
-        .order('date', { ascending: false });
+        .order('date', { ascending: false })
+        .limit(90);
 
       if (data) {
         setEntries(data.map((e) => ({

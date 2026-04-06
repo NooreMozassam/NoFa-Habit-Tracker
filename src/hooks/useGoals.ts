@@ -32,7 +32,7 @@ export const useGoals = () => {
       setLoading(true);
       const { data } = await supabase
         .from('goals')
-        .select('*')
+        .select('id, title, description, deadline, status, completed_at, created_at, updated_at, priority, order_index')
         .eq('user_id', user.id)
         .order('order_index', { ascending: true });
 

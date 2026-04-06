@@ -63,9 +63,10 @@ export function useTraderJournal() {
     setLoading(true);
     const { data, error } = await supabase
       .from('trader_journal')
-      .select('*')
+      .select('id, user_id, pair, direction, entry_price, stop_loss, take_profit, result, mistake_tag, mistake_notes, emotion_before, emotion_after, chart_image_url, chart_image_urls, trade_date, created_at')
       .eq('user_id', user.id)
-      .order('trade_date', { ascending: false });
+      .order('trade_date', { ascending: false })
+      .limit(200);
     if (!error) setEntries((data || []).map(mapEntry));
     setLoading(false);
   }, [user]);

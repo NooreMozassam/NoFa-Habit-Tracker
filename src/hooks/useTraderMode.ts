@@ -69,7 +69,7 @@ export function useTraderMode() {
       // Fetch today's checklist
       const { data: cl } = await supabase
         .from('trader_checklists')
-        .select('*')
+        .select('id, user_id, date, market_bias_defined, key_levels_marked, news_checked, risk_per_trade, max_daily_loss, created_at')
         .eq('user_id', user.id)
         .eq('date', today)
         .maybeSingle();
@@ -78,9 +78,10 @@ export function useTraderMode() {
       // Fetch all trades
       const { data: tr } = await supabase
         .from('trades')
-        .select('*')
+        .select('id, user_id, checklist_id, date, setup_followed, entry_followed, stop_loss_used, risk_percent, risk_reward_ratio, emotion_before, emotion_after, result, discipline_score, review_completed, is_aplus_setup, main_mistake, improvement, created_at')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(500);
       setTrades((tr || []).map(mapTrade));
     } catch (e) {
       console.error(e);

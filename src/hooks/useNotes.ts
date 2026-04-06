@@ -29,7 +29,7 @@ export function useNotes() {
       setLoading(true);
       const { data } = await supabase
         .from('notes')
-        .select('*')
+        .select('id, title, content, color, created_at, updated_at, order_index')
         .eq('user_id', user.id)
         .order('order_index', { ascending: true });
 
