@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import JournalEntryModal from '@/components/JournalEntryModal';
 import { SignedImage } from '@/components/SignedImage';
+import { useDraft } from '@/hooks/useDraft';
 
 // Professional gradient backgrounds for journal cards (matching notes style)
 const cardColors = [
@@ -33,20 +34,28 @@ const Journal = () => {
   const { entries, getEntryForDate, saveEntry, deleteEntry } = useJournal();
   
   const currentEntry = getEntryForDate(selectedDate);
-  const [content, setContent] = useState(currentEntry?.content || '');
-  const [attachments, setAttachments] = useState<{ url: string; name: string; type: string }[]>([]);
+  const [content, setContent, clearContentDraft] = useDraft(`journal-content-${selectedDate}`, currentEntry?.content || '');
+  const [attachments, setAttachments, clearAttachmentsDraft] = useDraft<{ url: string; name: string; type: string }[]>(`journal-attachments-${selectedDate}`, currentEntry?.attachments || []);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const initializedDates = useRef<Set<string>>(new Set());
   
   const [modalOpen, setModalOpen] = useState(false);
   const [modalEntry, setModalEntry] = useState<typeof currentEntry>(null);
   const [modalEditMode, setModalEditMode] = useState(false);
 
+  // Sync from DB only when switching dates and no draft exists
   useEffect(() => {
     const entry = entries.find(e => e.date === selectedDate);
-    setContent(entry?.content || '');
-    setAttachments(entry?.attachments || []);
+    // Only overwrite if we haven't touched this date yet (no draft)
+    const draftKey = `draft:journal-content-${selectedDate}`;
+    const hasDraft = sessionStorage.getItem(draftKey) !== null;
+    if (!hasDraft && !initializedDates.current.has(selectedDate)) {
+      setContent(entry?.content || '');
+      setAttachments(entry?.attachments || []);
+      initializedDates.current.add(selectedDate);
+    }
   }, [selectedDate, entries]);
 
   const handleDateChange = (date: string) => setSelectedDate(date);
@@ -63,7 +72,11 @@ const Journal = () => {
     if (content.trim()) {
       saveEntry(selectedDate, content, attachments);
       toast.success('Journal entry saved!');
-      setContent(''); setAttachments([]);
+      clearContentDraft();
+      clearAttachmentsDraft();
+      setContent('');
+      setAttachments([]);
+      initializedDates.current.delete(selectedDate);
     }
   };
 
