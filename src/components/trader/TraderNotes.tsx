@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTraderNotes } from '@/hooks/useTraderNotes';
 import { format, parseISO } from 'date-fns';
 import { Plus, Save, Trash2, FileText, BookMarked, Edit3 } from 'lucide-react';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { useDraft } from '@/hooks/useDraft';
 
 const noteColors = [
   'from-primary/20 to-primary/5',
@@ -19,9 +20,15 @@ export function TraderNotes() {
   const { notes, loading, addNote, updateNote, deleteNote } = useTraderNotes();
   const [isOpen, setIsOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle, clearTitleDraft] = useDraft('trader-note-title', '');
+  const [content, setContent, clearContentDraft] = useDraft('trader-note-content', '');
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const clearDrafts = () => { clearTitleDraft(); clearContentDraft(); };
+  const openNew = () => { setEditId(null); setTitle(''); setContent(''); setIsOpen(true); };
+  const openEdit = (note: { id: string; title: string; content: string }) => {
+    setEditId(note.id); setTitle(note.title); setContent(note.content); setIsOpen(true);
+  };
 
   const openNew = () => { setEditId(null); setTitle(''); setContent(''); setIsOpen(true); };
   const openEdit = (note: { id: string; title: string; content: string }) => {
@@ -31,6 +38,7 @@ export function TraderNotes() {
   const handleSave = () => {
     if (!title.trim()) return;
     if (editId) { updateNote(editId, title, content); } else { addNote(title, content); }
+    clearDrafts();
     setIsOpen(false);
   };
 
