@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useDraft } from '@/hooks/useDraft';
 import { useTraderJournal, MISTAKE_TAGS } from '@/hooks/useTraderJournal';
 import { EMOTION_OPTIONS } from '@/types/trader';
 import { useAuth } from '@/hooks/useAuth';
@@ -39,7 +40,7 @@ export function TraderJournal() {
   const [viewIndex, setViewIndex] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({
+  const [form, setForm, clearFormDraft] = useDraft('trader-journal-form', {
     tradeDate: format(new Date(), 'yyyy-MM-dd'),
     pair: '',
     direction: '' as 'buy' | 'sell' | '',
@@ -55,6 +56,7 @@ export function TraderJournal() {
   });
 
   const resetForm = () => {
+    clearFormDraft();
     setForm({
       tradeDate: format(new Date(), 'yyyy-MM-dd'),
       pair: '', direction: '', entryPrice: '', stopLoss: '', takeProfit: '',
