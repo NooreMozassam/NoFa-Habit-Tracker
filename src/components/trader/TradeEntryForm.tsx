@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDraft } from '@/hooks/useDraft';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,8 +28,8 @@ export function TradeEntryForm({ isChecklistComplete, onSubmit }: Props) {
   const [setupFollowed, setSetupFollowed] = useState(false);
   const [entryFollowed, setEntryFollowed] = useState(false);
   const [stopLossUsed, setStopLossUsed] = useState(false);
-  const [riskPercent, setRiskPercent] = useState('');
-  const [riskRewardRatio, setRiskRewardRatio] = useState('');
+  const [riskPercent, setRiskPercent, clearRiskDraft] = useDraft('trade-risk-percent', '');
+  const [riskRewardRatio, setRiskRewardRatio, clearRRDraft] = useDraft('trade-rr-ratio', '');
   const [emotionBefore, setEmotionBefore] = useState<EmotionOption | ''>('');
   const [emotionAfter, setEmotionAfter] = useState<EmotionOption | ''>('');
   const [result, setResult] = useState<TradeResult | ''>('');
@@ -54,6 +55,8 @@ export function TradeEntryForm({ isChecklistComplete, onSubmit }: Props) {
     setStopLossUsed(false);
     setRiskPercent('');
     setRiskRewardRatio('');
+    clearRiskDraft();
+    clearRRDraft();
     setEmotionBefore('');
     setEmotionAfter('');
     setResult('');

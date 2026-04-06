@@ -50,27 +50,87 @@ const JournalEntryModal = ({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  // Track whether user has made edits to prevent DB sync from overwriting
+  const userEditedRef = useRef(false);
+  const lastEntryIdRef = useRef<string | null>(null);
 
+  // Draft key for sessionStorage
+  const draftKey = entry ? `draft:journal-modal-${entry.id}` : null;
+
+  // Sync from entry prop only when entry actually changes (different id)
   useEffect(() => {
-    if (entry) {
-      setContent(entry.content || '');
-      setAttachments(entry.attachments || []);
+    if (!entry) return;
+    
+    if (lastEntryIdRef.current !== entry.id) {
+      // New entry opened — check for draft first
+      lastEntryIdRef.current = entry.id;
+      userEditedRef.current = false;
+      const key = `draft:journal-modal-${entry.id}`;
+      try {
+        const draft = sessionStorage.getItem(key);
+        if (draft) {
+          const parsed = JSON.parse(draft);
+          setContent(parsed.content ?? entry.content ?? '');
+          setAttachments(parsed.attachments ?? entry.attachments ?? []);
+          userEditedRef.current = true;
+        } else {
+          setContent(entry.content || '');
+          setAttachments(entry.attachments || []);
+        }
+      } catch {
+        setContent(entry.content || '');
+        setAttachments(entry.attachments || []);
+      }
     }
+    // Don't reset if same entry re-renders (e.g. after file picker)
     setIsEditing(initialEditMode);
-  }, [entry, initialEditMode]);
+  }, [entry?.id, initialEditMode]);
+
+  // Persist draft to sessionStorage whenever content or attachments change
+  useEffect(() => {
+    if (!draftKey || !userEditedRef.current) return;
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ content, attachments }));
+    } catch {}
+  }, [content, attachments, draftKey]);
+
+  const handleContentChange = (val: string) => {
+    userEditedRef.current = true;
+    setContent(val);
+  };
 
   const handleSave = () => {
     if (content.trim() && entry) {
       onSave(entry.date, content, attachments);
       toast.success('Journal entry saved!');
       setIsEditing(false);
+      userEditedRef.current = false;
+      // Clear draft after successful save
+      if (draftKey) {
+        try { sessionStorage.removeItem(draftKey); } catch {}
+      }
     }
+  };
+
+  const handleClose = () => {
+    // Auto-save if user has edits and content is non-empty
+    if (userEditedRef.current && content.trim() && entry) {
+      onSave(entry.date, content, attachments);
+      userEditedRef.current = false;
+      if (draftKey) {
+        try { sessionStorage.removeItem(draftKey); } catch {}
+      }
+    }
+    onClose();
   };
 
   const handleDelete = () => {
     if (entry) {
       onDelete(entry.id);
       toast.success('Journal entry deleted!');
+      if (draftKey) {
+        try { sessionStorage.removeItem(draftKey); } catch {}
+      }
       onClose();
       setDeleteConfirmOpen(false);
     }
@@ -100,6 +160,7 @@ const JournalEntryModal = ({
       }
     }
 
+    userEditedRef.current = true;
     setAttachments(prev => [...prev, ...newAttachments]);
     setIsUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -107,6 +168,7 @@ const JournalEntryModal = ({
   };
 
   const removeAttachment = (url: string) => {
+    userEditedRef.current = true;
     setAttachments(prev => prev.filter(a => a.url !== url));
   };
 
@@ -116,7 +178,7 @@ const JournalEntryModal = ({
 
   return (
     <>
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card/95 backdrop-blur-xl border-border">
         <DialogHeader className="space-y-4">
           <div className="flex items-center justify-between">
@@ -153,7 +215,7 @@ const JournalEntryModal = ({
             <>
               <Textarea
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={(e) => handleContentChange(e.target.value)}
                 placeholder="Write your thoughts..."
                 className="min-h-[250px] resize-none text-base border-2 border-border focus:border-primary transition-all duration-300"
               />
