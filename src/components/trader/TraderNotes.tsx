@@ -30,10 +30,6 @@ export function TraderNotes() {
     setEditId(note.id); setTitle(note.title); setContent(note.content); setIsOpen(true);
   };
 
-  const openNew = () => { setEditId(null); setTitle(''); setContent(''); setIsOpen(true); };
-  const openEdit = (note: { id: string; title: string; content: string }) => {
-    setEditId(note.id); setTitle(note.title); setContent(note.content); setIsOpen(true);
-  };
 
   const handleSave = () => {
     if (!title.trim()) return;
