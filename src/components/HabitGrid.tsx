@@ -179,7 +179,7 @@ export function HabitGrid({
                     <span className="font-medium sm:font-semibold text-foreground text-xs sm:text-sm md:text-base flex-1 truncate min-w-0" title={habit.name}>
                       {habit.name}
                     </span>
-                    <div className="flex items-center gap-0.5 sm:gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 shrink-0">
+                    <div className="hidden group-hover:flex items-center gap-0.5 sm:gap-1 transition-all duration-300 shrink-0">
                       <button
                         onClick={() => handleEditClick(habit)}
                         className="p-1 sm:p-1.5 md:p-2 rounded-lg hover:bg-primary/20 text-primary transition-all duration-300 hover:scale-110"
