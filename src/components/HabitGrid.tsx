@@ -115,9 +115,10 @@ export function HabitGrid({
       <div className="relative bg-card rounded-xl sm:rounded-2xl overflow-hidden shadow-xl border border-cyan-500/30" style={{ boxShadow: '0 0 15px rgba(0, 255, 255, 0.15), 0 0 30px rgba(0, 255, 255, 0.08), inset 0 0 15px rgba(0, 255, 255, 0.05)' }}>
         {/* Aqua glow border overlay */}
         <div className="absolute inset-0 rounded-xl sm:rounded-2xl pointer-events-none z-10" style={{ background: 'linear-gradient(135deg, rgba(0,255,255,0.12) 0%, transparent 40%, transparent 60%, rgba(0,255,255,0.12) 100%)', border: '1px solid rgba(0,255,255,0.2)' }} />
-        {/* Scrollable container for mobile */}
-        <div className="overflow-x-auto">
-          <div className="min-w-[600px]">
+        {/* Full-width container (no scrolling) */}
+        <div className="w-full">
+          <div className="w-full">
+
             {/* Header Row */}
             <div className="grid grid-cols-[minmax(140px,1fr)_repeat(7,minmax(44px,60px))] sm:grid-cols-[minmax(180px,1fr)_repeat(7,minmax(50px,70px))] md:grid-cols-[minmax(220px,1fr)_repeat(7,minmax(60px,80px))] gap-0 border-b border-border bg-gradient-to-r from-secondary/80 to-secondary/40">
               <div className="p-2 sm:p-3 md:p-4 font-bold text-foreground text-sm sm:text-base md:text-lg flex items-center gap-1 sm:gap-2">
