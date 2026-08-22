@@ -120,7 +120,7 @@ export function HabitGrid({
           <div className="w-full">
 
             {/* Header Row */}
-            <div className="grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 border-b border-border bg-gradient-to-r from-secondary/80 to-secondary/40">
+            <div className="grid grid-cols-[minmax(120px,2.4fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(170px,2.6fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(220px,3fr)_repeat(7,minmax(0,1fr))] gap-0 border-b border-border bg-gradient-to-r from-secondary/80 to-secondary/40">
               <div className="p-2 sm:p-3 md:p-4 font-bold text-foreground text-sm sm:text-base md:text-lg flex items-center gap-1 sm:gap-2">
                 <span className="animate-pulse text-sm sm:text-base">✨</span> 
                 <span className="hidden xs:inline">My </span>Habits
@@ -165,7 +165,7 @@ export function HabitGrid({
                   onDrop={(e) => handleDrop(e, localIndex)}
                   onDragEnd={handleDragEnd}
                   className={cn(
-                    "grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 group hover:bg-secondary/40 transition-all duration-300 cursor-grab active:cursor-grabbing",
+                    "grid grid-cols-[minmax(120px,2.4fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(170px,2.6fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(220px,3fr)_repeat(7,minmax(0,1fr))] gap-0 group hover:bg-secondary/40 transition-all duration-300 cursor-grab active:cursor-grabbing",
                     localIndex !== habits.length - 1 && "border-b border-border",
                     draggedIndex === localIndex && "opacity-50 scale-[0.98]",
                     dragOverIndex === localIndex && "bg-primary/10 border-t-2 border-primary"
@@ -179,7 +179,7 @@ export function HabitGrid({
                     <span className="font-medium sm:font-semibold text-foreground text-xs sm:text-sm md:text-base flex-1 truncate min-w-0" title={habit.name}>
                       {habit.name}
                     </span>
-                    <div className="flex items-center gap-0.5 sm:gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 shrink-0">
+                    <div className="hidden group-hover:flex items-center gap-0.5 sm:gap-1 transition-all duration-300 shrink-0">
                       <button
                         onClick={() => handleEditClick(habit)}
                         className="p-1 sm:p-1.5 md:p-2 rounded-lg hover:bg-primary/20 text-primary transition-all duration-300 hover:scale-110"
@@ -248,7 +248,7 @@ export function HabitGrid({
             </div>
 
             {/* Progress Row */}
-            <div className="grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 border-t-2 border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5">
+            <div className="grid grid-cols-[minmax(120px,2.4fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(170px,2.6fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(220px,3fr)_repeat(7,minmax(0,1fr))] gap-0 border-t-2 border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5">
               <div className="p-2 sm:p-3 md:p-4 font-bold text-primary flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base">
                 📊 <span className="hidden xs:inline">Daily </span>Progress
               </div>

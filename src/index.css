@@ -125,7 +125,7 @@
   }
 
   .habit-checkbox {
-    @apply w-7 h-7 rounded-lg border-2 border-muted-foreground/30 cursor-pointer transition-all duration-300;
+    @apply w-8 h-8 rounded-lg border-2 border-muted-foreground/30 cursor-pointer transition-all duration-300;
   }
 
   .habit-checkbox:hover {
@@ -173,18 +173,18 @@
 
   /* Habit status icons */
   .habit-completed {
-    @apply w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-lg;
+    @apply w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-lg;
     box-shadow: 0 0 12px hsl(var(--primary) / 0.4);
     animation: popIn 0.3s ease-out;
   }
 
   .habit-missed {
-    @apply w-7 h-7 rounded-lg bg-destructive/20 flex items-center justify-center;
+    @apply w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center;
     animation: shake 0.3s ease-out;
   }
 
   .habit-pending {
-    @apply w-7 h-7 rounded-lg bg-muted/30 flex items-center justify-center;
+    @apply w-8 h-8 rounded-lg bg-muted/30 flex items-center justify-center;
   }
 
   @keyframes popIn {
