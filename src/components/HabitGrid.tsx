@@ -120,7 +120,7 @@ export function HabitGrid({
           <div className="w-full">
 
             {/* Header Row */}
-            <div className="grid grid-cols-[minmax(140px,1fr)_repeat(7,minmax(44px,60px))] sm:grid-cols-[minmax(180px,1fr)_repeat(7,minmax(50px,70px))] md:grid-cols-[minmax(220px,1fr)_repeat(7,minmax(60px,80px))] gap-0 border-b border-border bg-gradient-to-r from-secondary/80 to-secondary/40">
+            <div className="grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 border-b border-border bg-gradient-to-r from-secondary/80 to-secondary/40">
               <div className="p-2 sm:p-3 md:p-4 font-bold text-foreground text-sm sm:text-base md:text-lg flex items-center gap-1 sm:gap-2">
                 <span className="animate-pulse text-sm sm:text-base">✨</span> 
                 <span className="hidden xs:inline">My </span>Habits
@@ -165,7 +165,7 @@ export function HabitGrid({
                   onDrop={(e) => handleDrop(e, localIndex)}
                   onDragEnd={handleDragEnd}
                   className={cn(
-                    "grid grid-cols-[minmax(140px,1fr)_repeat(7,minmax(44px,60px))] sm:grid-cols-[minmax(180px,1fr)_repeat(7,minmax(50px,70px))] md:grid-cols-[minmax(220px,1fr)_repeat(7,minmax(60px,80px))] gap-0 group hover:bg-secondary/40 transition-all duration-300 cursor-grab active:cursor-grabbing",
+                    "grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 group hover:bg-secondary/40 transition-all duration-300 cursor-grab active:cursor-grabbing",
                     localIndex !== habits.length - 1 && "border-b border-border",
                     draggedIndex === localIndex && "opacity-50 scale-[0.98]",
                     dragOverIndex === localIndex && "bg-primary/10 border-t-2 border-primary"
@@ -248,7 +248,7 @@ export function HabitGrid({
             </div>
 
             {/* Progress Row */}
-            <div className="grid grid-cols-[minmax(140px,1fr)_repeat(7,minmax(44px,60px))] sm:grid-cols-[minmax(180px,1fr)_repeat(7,minmax(50px,70px))] md:grid-cols-[minmax(220px,1fr)_repeat(7,minmax(60px,80px))] gap-0 border-t-2 border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5">
+            <div className="grid grid-cols-[minmax(90px,1fr)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(140px,1fr)_repeat(7,minmax(0,1fr))] md:grid-cols-[minmax(200px,1fr)_repeat(7,minmax(0,1fr))] gap-0 border-t-2 border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5">
               <div className="p-2 sm:p-3 md:p-4 font-bold text-primary flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base">
                 📊 <span className="hidden xs:inline">Daily </span>Progress
               </div>
