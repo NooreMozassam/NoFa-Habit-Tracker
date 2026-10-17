@@ -1,0 +1,4 @@
+ALTER TABLE public.trader_notes ADD COLUMN IF NOT EXISTS photo_paths text[] NOT NULL DEFAULT '{}';
+CREATE POLICY "Users can read own strategy photos" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'strategy-photos' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Users can upload own strategy photos" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'strategy-photos' AND (storage.foldername(name))[1] = auth.uid()::text AND lower(storage.extension(name)) IN ('png', 'jpg', 'jpeg', 'webp'));
+CREATE POLICY "Users can delete own strategy photos" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'strategy-photos' AND (storage.foldername(name))[1] = auth.uid()::text);
