@@ -172,7 +172,7 @@ const Profile = () => {
             </div>
 
             {/* Basic Info */}
-            <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
+            <div className="editor-surface bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
               <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
                 <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary" /> Basic Information
               </h2>
@@ -201,7 +201,7 @@ const Profile = () => {
             </div>
 
             {/* Custom Sections */}
-            <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
+            <div className="editor-surface bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 card-hover shadow-xl">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary" /> Custom Sections
