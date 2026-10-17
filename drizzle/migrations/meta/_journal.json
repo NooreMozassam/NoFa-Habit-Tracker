@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792225708483,
+      "tag": "0000_add_strategy_note_photos",
+      "breakpoints": true
+    }
+  ]
+}

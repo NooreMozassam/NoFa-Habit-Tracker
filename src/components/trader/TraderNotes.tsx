@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
-import { useTraderNotes } from '@/hooks/useTraderNotes';
+import { useState } from 'react';
+import { useTraderNotes, type TraderNote } from '@/hooks/useTraderNotes';
+import { StrategyPhotos } from './StrategyPhotos';
+import { SignedImage } from '@/components/SignedImage';
 import { format, parseISO } from 'date-fns';
 import { Plus, Save, Trash2, FileText, BookMarked, Edit3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,23 +21,32 @@ const noteColors = [
 export function TraderNotes() {
   const { notes, loading, addNote, updateNote, deleteNote } = useTraderNotes();
   const [isOpen, setIsOpen] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
+  const [editId, setEditId, clearEditDraft] = useDraft<string | null>('trader-note-edit-id', null);
   const [title, setTitle, clearTitleDraft] = useDraft('trader-note-title', '');
   const [content, setContent, clearContentDraft] = useDraft('trader-note-content', '');
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [photoPaths, setPhotoPaths, clearPhotosDraft] = useDraft<string[]>('trader-note-photos', []);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [viewPhoto, setViewPhoto] = useState<string | null>(null);
 
-  const clearDrafts = () => { clearTitleDraft(); clearContentDraft(); };
-  const openNew = () => { setEditId(null); setTitle(''); setContent(''); setIsOpen(true); };
-  const openEdit = (note: { id: string; title: string; content: string }) => {
-    setEditId(note.id); setTitle(note.title); setContent(note.content); setIsOpen(true);
+  const clearDrafts = () => { clearTitleDraft(); clearContentDraft(); clearPhotosDraft(); clearEditDraft(); };
+  const openNew = () => { setIsOpen(true); };
+  const openEdit = (note: TraderNote) => {
+    setEditId(note.id); setTitle(note.title); setContent(note.content); setPhotoPaths(note.photoPaths); setIsOpen(true);
   };
 
 
-  const handleSave = () => {
-    if (!title.trim()) return;
-    if (editId) { updateNote(editId, title, content); } else { addNote(title, content); }
-    clearDrafts();
-    setIsOpen(false);
+  const handleSave = async () => {
+    if (!title.trim() || uploading || saving) return;
+    setSaving(true);
+    try {
+      const success = editId ? await updateNote(editId, title, content, photoPaths) : await addNote(title, content, photoPaths);
+      if (!success) return;
+      setTitle(''); setContent(''); setPhotoPaths([]); setEditId(null);
+      clearDrafts();
+      setIsOpen(false);
+    } finally { setSaving(false); }
   };
 
   return (
@@ -73,11 +84,16 @@ export function TraderNotes() {
               <div className="flex justify-between items-start mb-4">
                 <h3 className="font-bold text-lg text-foreground pr-2">{note.title}</h3>
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(note)} className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all"><Edit3 className="w-4 h-4" /></button>
+                  <Button variant="ghost" size="icon" aria-label={`Edit ${note.title}`} onClick={() => openEdit(note)} className="p-2 rounded-lg hover:bg-primary/20 text-primary transition-all"><Edit3 className="w-4 h-4" /></Button>
                   <button onClick={() => setDeleteId(note.id)} className="p-2 rounded-lg hover:bg-destructive/20 text-destructive transition-all"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
               <p className="text-muted-foreground line-clamp-4 mb-4 whitespace-pre-wrap">{note.content || 'No content...'}</p>
+              {note.photoPaths.length > 0 && <div className="grid grid-cols-3 gap-2 mb-4">
+                {note.photoPaths.map((path, index) => <Button key={path} variant="ghost" className="p-0 h-auto aspect-square overflow-hidden rounded-lg" aria-label={`View ${note.title} photo ${index + 1}`} onClick={() => setViewPhoto(path)}>
+                  <SignedImage bucket="strategy-photos" path={path} alt={`${note.title} photo ${index + 1}`} className="w-full h-full object-cover" />
+                </Button>)}
+              </div>}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <FileText className="w-3 h-3" /> {format(parseISO(note.updatedAt), 'MMM d, yyyy')}
               </div>
@@ -86,8 +102,8 @@ export function TraderNotes() {
         </div>
       )}
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-[600px] bg-card border-border">
+      <Dialog open={isOpen} onOpenChange={open => { if (!uploading && !saving) setIsOpen(open); }}>
+        <DialogContent className="sm:max-w-[600px] max-h-[85dvh] overflow-y-auto bg-card border-border">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               {editId ? <><Edit3 className="w-5 h-5 text-primary" />Edit Note</> : <><Plus className="w-5 h-5 text-primary" />New Strategy Note</>}
@@ -96,13 +112,21 @@ export function TraderNotes() {
           <div className="space-y-4 pt-4">
             <Input placeholder="e.g. Breakout Strategy" value={title} onChange={e => setTitle(e.target.value)} className="text-lg font-medium border-2 focus:border-primary" />
             <Textarea placeholder="Document rules, observations, backtesting results..." value={content} onChange={e => setContent(e.target.value)} className="min-h-[200px] resize-none border-2 focus:border-primary" />
+            <StrategyPhotos paths={photoPaths} onChange={setPhotoPaths} busy={uploading || saving} onBusyChange={setUploading} />
             <div className="flex gap-3 justify-end pt-2">
-              <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-              <Button onClick={handleSave} disabled={!title.trim()} className="bg-primary hover:bg-primary/90 btn-glow">
+              <Button variant="outline" disabled={uploading || saving} onClick={() => setIsOpen(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={!title.trim() || uploading || saving} className="bg-primary hover:bg-primary/90 btn-glow">
                 <Save className="w-4 h-4 mr-2" /> {editId ? 'Update' : 'Save'}
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!viewPhoto} onOpenChange={open => { if (!open) setViewPhoto(null); }}>
+        <DialogContent className="sm:max-w-4xl bg-card border-border">
+          <DialogHeader><DialogTitle>Strategy Photo</DialogTitle></DialogHeader>
+          {viewPhoto && <SignedImage bucket="strategy-photos" path={viewPhoto} alt="Strategy photo" className="w-full max-h-[75dvh] object-contain" />}
         </DialogContent>
       </Dialog>
 
