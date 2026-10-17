@@ -544,7 +544,7 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
-body :is(.editor-surface,[data-editor-surface]) {
+body :is(.editor-surface,[data-editor-surface]):is(.editor-surface,[data-editor-surface]) {
   background: var(--editor-surface) !important;
   border: 1px solid var(--editor-border);
   border-radius: 16px;
@@ -559,7 +559,7 @@ body :is(.editor-dialog,[data-editor-dialog]) {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 28px;
+  padding: 28px !important;
   gap: 20px;
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--primary) / 0.3) transparent;
@@ -624,7 +624,7 @@ body.ui-analytics :is(.editor-surface,[data-editor-surface]) { border-radius: 8p
 body.ui-futuristic :is(.editor-surface,[data-editor-surface]) { border-color: hsl(var(--primary) / 0.4); }
 
 @media (max-width: 640px) {
-  body :is(.editor-dialog,[data-editor-dialog]) { padding: 20px; gap: 16px; }
+  body :is(.editor-dialog,[data-editor-dialog]) { padding: 20px !important; gap: 16px; }
   .editor-header { padding-bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
